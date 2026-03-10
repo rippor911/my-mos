@@ -1,7 +1,9 @@
 #include <blib.h>
 
 size_t strlen(const char *s) {
-    panic("please implement");
+    size_t len = 0;
+    while (s[len] != '\0') ++len;
+    return len;
 }
 
 char *strcpy(char *dst, const char *src) {
@@ -43,11 +45,17 @@ int strncmp(const char *s1, const char *s2, size_t n) {
 }
 
 char *strcat(char *dst, const char *src) {
-    panic("please implement");
+    size_t i = strlen(dst),j = 0;
+    while (src[j] != '\0') dst[i++] = src[j++];
+    dst[i] = '\0';
+    return dst;
 }
 
 char *strncat(char *dst, const char *src, size_t n){
-    panic("please implement");
+    size_t i = strlen(dst),j = 0;                               
+    while (j < n && src[j] != '\0') dst[i++] = src[j++];                    
+    dst[i] = '\0';
+    return dst;     
 }
 
 char *strchr(const char *str, int character){
@@ -62,7 +70,29 @@ char *strchr(const char *str, int character){
 }
 
 char* strsep(char** stringp, const char* delim){
-    panic("please implement");
+    if (stringp == NULL || *stringp == NULL) {
+    	return NULL;
+    }  
+    char *next = NULL , *pre = *stringp;
+    size_t i = 0;
+    while (delim[i] != '\0') {
+    	char *tmp = strchr(*stringp,(int)delim[i]);
+	if (tmp != NULL) {
+		if (next == NULL) {
+			next = tmp;
+		} else if (next - *stringp > tmp - *stringp) {
+			next = tmp;
+		}
+	}
+	++i;
+    }
+    if (next != NULL) {
+    	*next = '\0';
+	*stringp = ++next;
+    } else {
+    	*stringp = NULL;
+    }
+    return pre;
 }
 
 
