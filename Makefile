@@ -1,10 +1,13 @@
 .PHONY: clean
 
 out: calc case_all
-	./calc > out
+	gcc calc.c -o calc
+	./calc < case_all > out
+
 case_add: casegen.c
 	gcc casegen.c -o casegen
 	./casegen add 100 > case_add
+
 case_sub: casegen.c
 	gcc casegen.c -o casegen
 	./casegen sub 100 > case_sub
@@ -14,8 +17,8 @@ case_mul: casegen.c
 case_div: casegen.c
 	gcc casegen.c -o casegen
 	./casegen div 100 > case_div
+
 case_all: case_add case_sub case_mul case_div
-	gcc calc.c -o calc
 	cat case_add case_sub case_mul case_div > case_all
 clean:
 	rm -f out calc casegen case_* *.o
