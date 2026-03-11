@@ -3,8 +3,8 @@ then
 	cat stderr.txt
 elif [ $# -eq 1 ]
 then
-	sed -n $1',$p' stderr.txt
+	sed -n "$1,$p" stderr.txt
 elif [ $# -eq 2 ]
 then
-	sed -n $1','$2 stderr.txt
+	sed -n "$1,$($2-1)p" stderr.txt
 fi

@@ -4,7 +4,7 @@ all: check
 	gcc -I./src/include src/main.c src/output.c -o main
 	mv main ./out
 check: check.c
-	gcc check.c -o check.o
+	gcc -c check.c -o check.o
 run:
 	./out/main
 
