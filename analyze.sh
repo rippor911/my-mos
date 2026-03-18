@@ -34,6 +34,7 @@ else
 	fi
 	# 思考如何处理特殊字符
 	sed 's/\/127\.0\.0\.1/\/localhost/g' "$access_src" > "$access_dst"
+	chmod 664 $access_dst
 
 	# 思考综合使用提示命令
 	awk TODO "$access_src" | TODO | TODO | TODO | TODO
