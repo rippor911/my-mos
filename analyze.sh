@@ -24,10 +24,13 @@ else;then
 	errors=$(grep "ERROR" "$error_src")
 	if [ $error -ne "" ]; then
     	# 仅当结果非空时保存
+		touch $error_dst
+		chmod 664 $error_dst
+		echo $errors > $error_dst
 	fi
 
 	# 思考如何处理特殊字符
-	sed TODO "$access_src"
+	sed 's/\/127.0.0.1/\/localhost' "$access_src" > $access_dst
 
 	# 思考综合使用提示命令
 	awk TODO "$access_src" | TODO | TODO | TODO | TODO
