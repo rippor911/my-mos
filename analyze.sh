@@ -17,6 +17,8 @@ else
 	access_dst=./$REPORT_DIR/$DATE/access.log
 	summary_dst=./$REPORT_DIR/$DATE/summary.txt
 
+	mkdir -p ./$REPORT_DIR
+	chmod 775 ./$REPORT_DIR
 	mkdir -p ./$REPORT_DIR/$DATE
 	chmod 775 ./$REPORT_DIR/$DATE
 
@@ -24,14 +26,14 @@ else
 	errors=$(grep "ERROR" "$error_src")
 	echo "$errors"
 	if [ -n "$error" ]; then
-    	# 仅当结果非空时保存
+    		# 仅当结果非空时保存
 		touch $error_dst
 		chmod 664 $error_dst
 		echo $errors > $error_dst
 		echo you are right
 	fi
 	# 思考如何处理特殊字符
-	sed 's/\/127\.0\.0\.1/\/localhost/g' "$access_src" > $access_dst
+	sed 's/\/127\.0\.0\.1/\/localhost/g' "$access_src" > "$access_dst"
 
 	# 思考综合使用提示命令
 	awk TODO "$access_src" | TODO | TODO | TODO | TODO
