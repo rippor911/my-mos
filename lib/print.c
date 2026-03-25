@@ -42,11 +42,12 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 
 		/* check format flag */
 		/* Exercise 1.4: Your code here. (5/8) */
-		if (*fmt == '-') {
-			ladjust = 1;
-			++fmt;
-		} else if (*fmt == '0') {
-			padc = '0';
+		while (*fmt == '-' || *fmt == '0') {
+			if (*fmt == '-') {
+				ladjust = 1;
+			} else {
+				padc = '0';
+			}
 			++fmt;
 		}
 
@@ -61,6 +62,7 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 		/* Exercise 1.4: Your code here. (7/8) */
 		if (*fmt == 'l') {
 			long_flag = 1;
+			++fmt;
 		}
 
 		neg_flag = 0;
@@ -88,12 +90,13 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 			 * others. (hint: 'neg_flag').
 			 */
 			/* Exercise 1.4: Your code here. (8/8) */
+			unsigned long u = (unsigned long) num;
 			if (num < 0) {
-				num = -num;
+				u = -u;
 				neg_flag = 1;
 			}
 			
-			print_num(out, data, num, 10, neg_flag, width, ladjust, padc, 0);
+			print_num(out, data, u, 10, neg_flag, width, ladjust, padc, 0);
 			break;
 
 		case 'o':
