@@ -8,6 +8,8 @@ static void print_num(fmt_callback_t, void *, unsigned long, int, int, int, int,
 void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 	char c;
 	const char *s;
+	const char *str = " => ";
+	int str_len = 4;
 	long num;
 
 	int width;
@@ -78,6 +80,7 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 
 		case 'd':
 		case 'D':
+		{
 			if (long_flag) {
 				num = va_arg(ap, long int);
 			} else {
@@ -97,6 +100,7 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 			}
 			
 			print_num(out, data, u, 10, neg_flag, width, ladjust, padc, 0);
+		}
 			break;
 
 		case 'o':
@@ -145,6 +149,32 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 		case 's':
 			s = (char *)va_arg(ap, char *);
 			print_str(out, data, s, width, ladjust);
+			break;
+
+		case 'k':
+		{
+			// print key
+			s = (char *)va_arg(ap, char *);
+			print_str(out, data, s, width, ladjust);
+			
+			out(data, str, str_len);
+			
+			// print value
+                        if (long_flag) {
+                                num = va_arg(ap, long int);
+                        } else {
+                                num = va_arg(ap, int);
+                        }
+
+                        unsigned long u = (unsigned long) num;
+                        if (num < 0) {
+                                u = -u;
+                                neg_flag = 1;
+                        }
+
+                        print_num(out, data, u, 10, neg_flag, width, ladjust, padc, 0);
+			
+		}
 			break;
 
 		case '\0':
