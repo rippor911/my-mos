@@ -58,5 +58,9 @@ int scank(const char *fmt, ...) {
        3. 本函数的返回值 ret 应为 vscanfmt 的执行结果。
     */
     /* ---------------------------------- */
-
+        va_list ap;
+        va_start(ap, fmt);
+        int ret = vscanfmt(inputk, NULL, fmt, ap);
+        va_end(ap);
+	return ret;
 }
