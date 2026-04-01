@@ -366,6 +366,7 @@ void scan_u(scan_callback_t in, void *data, char *ch, int *ch_valid, int *ip) {
     }
     while (*ch >= '0' || *ch <= '9') {
    	sum = 10 * sum + (unsigned int)((*ch) - '0');
+	in(data, ch, 1);
     }
     *ip = sum;
     *ch_valid = 1;
