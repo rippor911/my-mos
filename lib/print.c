@@ -335,7 +335,7 @@ void scan_s(scan_callback_t in, void *data, char *ch, int *ch_valid, char *cp) {
     */
     /* ---------------------------------- */
     skip_whitespace(in, data, ch, ch_valid);
-    while (*ch != ' ' || *ch != '\0') {
+    while (*ch != ' ' && *ch != '\0') {
     	*cp++ = *ch;
 	in(data, ch, 1);
     }
@@ -364,7 +364,7 @@ void scan_u(scan_callback_t in, void *data, char *ch, int *ch_valid, int *ip) {
     if (*ch == '+') {
     	in(data, ch, 1);
     }
-    while (*ch >= '0' || *ch <= '9') {
+    while (*ch >= '0' && *ch <= '9') {
    	sum = 10 * sum + (unsigned int)((*ch) - '0');
 	in(data, ch, 1);
     }
