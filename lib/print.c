@@ -315,7 +315,9 @@ void scan_c(scan_callback_t in, void *data, char *ch, int *ch_valid, char *cp) {
        3. 核心：因为该字符已被 %c 实体吃掉，必须将 缓存标志位 置为无效(值为0)。
     */
     /* ---------------------------------- */
-
+    ensure_char(in, data, ch, ch_valid);
+    *cp = *ch;
+    *ch_valid = 0;
 }
 
 // ==========================================
@@ -332,7 +334,13 @@ void scan_s(scan_callback_t in, void *data, char *ch, int *ch_valid, char *cp) {
        5. 停下时：ch 里必须正好握着导致停止的“空白符”，且保持 缓存标志位 置为有效(值为1)。
     */
     /* ---------------------------------- */
-
+    skip_whitespace(in, data, ch, ch_valid);
+    while (*ch != ' ' || *ch != '\0') {
+    	*cp++ = *ch;
+	in(data, ch, 1);
+    }
+    *cp = '\0';
+    *ch_valid = 1;
 }
 
 // ==========================================
@@ -351,7 +359,16 @@ void scan_u(scan_callback_t in, void *data, char *ch, int *ch_valid, int *ip) {
        7. 停下时：ch 里必须正好握着导致停止的“非数字字符”，且保持 缓存标志位 置为有效(值为1)。
     */
     /* ---------------------------------- */
-
+    unsigned int sum = 0;
+    skip_whitespace(in, data, ch, ch_valid);
+    if (*ch == '+') {
+    	in(data, ch, 1);
+    }
+    while (*ch >= '0' || *ch <= '9') {
+   	sum = 10 * sum + (unsigned int)((*ch) - '0');
+    }
+    *ip = sum;
+    *ch_valid = 1;
 }
 
 // ==========================================
