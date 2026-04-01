@@ -335,7 +335,7 @@ void scan_s(scan_callback_t in, void *data, char *ch, int *ch_valid, char *cp) {
     */
     /* ---------------------------------- */
     skip_whitespace(in, data, ch, ch_valid);
-    while (*ch != ' ' && *ch != '\0') {
+    while (*ch != ' ' && *ch != '\t' && *ch != '\n' && *ch != '\r' && *ch != '\0') {
     	*cp++ = *ch;
 	in(data, ch, 1);
     }
