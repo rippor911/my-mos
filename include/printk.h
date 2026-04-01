@@ -1,5 +1,7 @@
 #ifndef _printk_h_
 #define _printk_h_
+// include/printk.h
+int scank(const char *fmt, ...);
 
 #include <machine.h>
 #include <stdarg.h>
