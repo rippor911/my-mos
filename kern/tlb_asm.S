@@ -22,7 +22,6 @@ LEAF(tlb_out)
 	/* Step 3: Use 'tlbwi' to write CP0.EntryHi/Lo into TLB at CP0.Index  */
 	/* Exercise 2.8: Your code here. (2/2) */
 	tlbwi	
-	nop
 
 .set reorder
 
