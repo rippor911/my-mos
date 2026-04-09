@@ -17,3 +17,5 @@ __pycache__
 *.pyc
 *.pyo
 .qemu_log
+
+solution_version/
