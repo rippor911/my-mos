@@ -177,6 +177,7 @@ static int pgdir_walk(Pde *pgdir, u_long va, int create, Pte **ppte) {
 
 	/* Step 1: Get the corresponding page directory entry. */
 	/* Exercise 2.6: Your code here. (1/3) */
+	pgdir_entryp = pgdir + PDX(va);
 
 	/* Step 2: If the corresponding page table is not existent (valid) then:
 	 *   * If parameter `create` is set, create one. Set the permission bits 'PTE_C_CACHEABLE |
@@ -185,10 +186,20 @@ static int pgdir_walk(Pde *pgdir, u_long va, int create, Pte **ppte) {
 	 *   * Otherwise, assign NULL to '*ppte' and return 0.
 	 */
 	/* Exercise 2.6: Your code here. (2/3) */
+	if (!((*pgdir_entryp) & PTE_V)) {
+		if (create) { 
+			try(page_alloc(&pp));
+			*pgdir_entryp = page2pa(pp) | PTE_V | PTE_C_CACHEABLE;
+			pp->pp_ref++;
+		} else {
+			*ppte = NULL;
+			return 0;
+		}
+	}
 
 	/* Step 3: Assign the kernel virtual address of the page table entry to '*ppte'. */
 	/* Exercise 2.6: Your code here. (3/3) */
-
+	*ppte = (PTE*)KADDR((PTE_ADDR(*pgdir_entryp))) + PTX(va);
 	return 0;
 }
 
