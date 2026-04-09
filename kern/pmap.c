@@ -105,7 +105,7 @@ void page_init(void) {
 	}	
 	/* Step 4: Mark the other memory as free. */
 	/* Exercise 2.3: Your code here. (4/4) */
-	for (i ; i < npage ; ++i) {
+	for (; i < npage ; ++i) {
 		pages[i].pp_ref = 0;
 		LIST_INSERT_HEAD(&page_free_list, &pages[i], pp_link);
 	}
@@ -136,7 +136,7 @@ int page_alloc(struct Page **new) {
 	/* Step 2: Initialize this page with zero.
 	 * Hint: use `memset`. */
 	/* Exercise 2.4: Your code here. (2/2) */
-	memset(page2kva(pp), 0, PAGE_SIZE);
+	memset((void*)page2kva(pp), 0, PAGE_SIZE);
 	*new = pp;
 	return 0;
 }
@@ -199,7 +199,7 @@ static int pgdir_walk(Pde *pgdir, u_long va, int create, Pte **ppte) {
 
 	/* Step 3: Assign the kernel virtual address of the page table entry to '*ppte'. */
 	/* Exercise 2.6: Your code here. (3/3) */
-	*ppte = (PTE*)KADDR((PTE_ADDR(*pgdir_entryp))) + PTX(va);
+	*ppte = (Pte*)KADDR((PTE_ADDR(*pgdir_entryp))) + PTX(va);
 	return 0;
 }
 
@@ -510,3 +510,4 @@ void page_check(void) {
 	page_free(pp1);
 	page_free(pp2);
 	page_free(pa2page(PADDR(boot_pgdir)));
+}
