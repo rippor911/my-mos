@@ -510,4 +510,6 @@ void page_check(void) {
 	page_free(pp1);
 	page_free(pp2);
 	page_free(pa2page(PADDR(boot_pgdir)));
+	
+	printk("page_check() succeeded!\n");
 }
