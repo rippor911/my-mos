@@ -528,8 +528,9 @@ int create_self_map(Pde *pgdir, u_int asid, u_long base) {
 	}
 	Pde* pde;
 	u_long i = 0;
-	for (pde = pgdir ; pde < 1024 * sizeof(pde*) ; pde++) {
-		*pde = PADDR((base + i * PAGESIZE)) | PTE_V;
+	for (pde = pgdir ; i < 1024 ; pde++) {
+		*pde = PADDR((base + i * PAGE_SIZE)) | PTE_V;
+		++i;
 	}
 	return count;
 }
