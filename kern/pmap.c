@@ -398,6 +398,24 @@ void physical_memory_manage_check(void) {
 	printk("physical_memory_manage_check() succeeded\n");
 }
 
+u_int page_conditional_remove(Pde *pgdir, u_int asid, u_int perm_mask, u_long begin_va, u_long end_va) {
+        Pte *pte;
+	u_int cnt = 0;
+	for (u_long va = begin_va ; va < end_va ; va += PAGE_SIZE) {
+	     struct Page *pp = page_lookup(pgdir, va, &pte);
+	     
+	     if (pp == NULL || !(*pte & perm_mask)) {
+		    continue;
+	     }	
+     	     ++cnt;	     
+	     page_decref(pp);
+	     *pte = 0;
+	     tlb_invalidate(asid, va);
+	}
+
+        return cnt;
+}
+
 void page_check(void) {
 	struct Page *pp, *pp0, *pp1, *pp2;
 	struct Page_list fl;

@@ -20,7 +20,7 @@ void test_cond_remove() {
 	assert(page_insert(pgdir, 0, pp, va[2], perm[2]) == 0);
 	assert(page_insert(pgdir, 0, pp, va[3], perm[3]) == 0);
 	int r = page_conditional_remove(pgdir, 0, PTE_D | PTE_G, 0, UTEXT + 1025 * PAGE_SIZE);
-
+	
 	assert(r == 2);
 	assert(pp->pp_ref == 2);
 	assert(page_lookup(pgdir, va[0], 0));
