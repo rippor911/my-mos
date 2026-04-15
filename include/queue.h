@@ -114,12 +114,16 @@
  */
 #define LIST_INSERT_AFTER(listelm, elm, field)                                                     \
 	/* Exercise 2.2: Your code here. */                                                        \
-        do {                   		                                                           \
-                LIST_NEXT((elm), field) = LIST_NEXT((listelm), field);                             \
+        do {                   		                                                          \
+	        \
+                LIST_NEXT((elm), field) = LIST_NEXT((listelm), field);                            \
+	        \
 		if (LIST_NEXT((elm), field) != NULL) {                                             \
+			\
 			LIST_NEXT((elm), field)->field.le_prev = &LIST_NEXT((elm), field);         \
 		}                                                                                  \
-                LIST_NEXT((listelm), field) = (elm);                                               \
+                \
+		LIST_NEXT((listelm), field) = (elm);                                               \
                 (elm)->field.le_prev = &LIST_NEXT((listelm), field);                               \
         } while (0)
 /*
@@ -135,6 +139,29 @@
 		(listelm)->field.le_prev = &LIST_NEXT((elm), field);                               \
 	} while (0)
 
+#define LIST_INSERT_AT(type, head, elm, field, index)						\
+	do {				\
+												\
+		u_long _index = index;								\
+		struct type* _pointer = LIST_FIRST(head);\
+		if (index == 0) {		\
+						\
+			LIST_INSERT_HEAD((head), (elm), field);\
+		\
+		} else {									\
+			LIST_FOREACH((_pointer), (head), field) {					\
+												\
+				if (--_index == 0) {							\
+					break;								\
+				}\
+											\
+												\
+			}								\
+			\
+			LIST_INSERT_AFTER((_pointer), (elm), field);			\
+		}									\
+						\
+	} while(0)											\
 /*
  * Insert the element "elm" at the head of the list named "head".
  * The "field" name is the link element as above.
@@ -145,7 +172,7 @@
 			LIST_FIRST((head))->field.le_prev = &LIST_NEXT((elm), field);              \
 		LIST_FIRST((head)) = (elm);                                                        \
 		(elm)->field.le_prev = &LIST_FIRST((head));                                        \
-	} while (0)
+	} while (0)										
 
 #define LIST_NEXT(elm, field) ((elm)->field.le_next)
 
