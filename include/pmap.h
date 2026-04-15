@@ -73,6 +73,11 @@ void page_remove(Pde *pgdir, u_int asid, u_long va);
 
 extern struct Page *pages;
 
+int create_self_map(Pde *pgdir, u_int asid, u_long base);
+u_long pte_va(u_long base, u_int pdeno, u_int pteno);
+u_long pde_va(u_long base, u_int pdeno);
+int remove_all_self_map(Pde *pgdir, u_int asid);
+
 void physical_memory_manage_check(void);
 void page_check(void);
 
