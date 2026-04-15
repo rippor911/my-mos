@@ -517,6 +517,20 @@ void page_check(void) {
 int create_self_map(Pde *pgdir, u_int asid, u_long base) {
 	int count = 0;
 	/* Your Code Here (1/4) */
+	Pte* pte;
+	for (u_long va = base ; va < base + 1024 * PAGE_SIZE ; va += PAGE_SIZE) {
+		try(pgdir_walk(pgdir, va, 0, &pte));
+		if (pte == NULL) {
+			continue;
+		}
+		count++;
+		page_remove(pgdir, asid, va);
+	}
+	Pde* pde;
+	u_long i = 0;
+	for (pde = pgdir ; pde < 1024 * sizeof(pde*) ; pde++) {
+		*pde = PADDR((base + i * PAGESIZE)) | PTE_V;
+	}
 	return count;
 }
 
