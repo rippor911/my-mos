@@ -553,21 +553,19 @@ int remove_all_self_map(Pde *pgdir, u_int asid) {
 	/* Your Code Here (4/4) */
 	for (u_int i = 0 ; i < 1024 ; ++i) {
 		Pde* pde = pgdir + i;
-		u_long va = PTE_ADDR(pde);
-		struct Page* pp = page_lookup(pgdir, va, NULL);
 		
-		if (pp == NULL || !(*pde & PTE_V)) {
+		if (pde == NULL || !(*pde & PTE_V)) {
 			continue;
 		}
 		
-		if (page2pa(pp) == ((*pde >> PGSHIFT) << PGSHIFT)) {
-			page_remove(pgdir, asid, va);
+		if (PTE_ADDR(*pde) == PADDR(pgdir)) {
 			count++;
-
-			u_long base = (va >> 22) << 22;
-			for (u_long j = 0 ; j < 1024 ; ++j) {
-				tlb_invalidate(asid, base + j * PAGE_SIZE);
-			}
+			u_long base = ((u_long)(pde - pgdir)) << 22;
+    			
+			for (u_int i = 0; i < 1024; i++) {
+        			u_long va = base + i * PAGE_SIZE;
+        			tlb_invalidate(asid, va);
+    			}
 		}
 	}
 	return count;
