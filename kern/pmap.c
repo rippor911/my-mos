@@ -515,23 +515,30 @@ void page_check(void) {
 }
 
 int create_self_map(Pde *pgdir, u_int asid, u_long base) {
-	int count = 0;
-	/* Your Code Here (1/4) */
-	for (u_int i = 0 ; i < 1024 ; ++i) {
-		u_long va = base + i * PAGE_SIZE;
-		Pte* pte;
-		try(pgdir_walk(pgdir, va, 0, &pte));
-		if (pte == NULL || !(*pte & PTE_V)) {
-			continue;
-		}
-		count++;
-		page_remove(pgdir, asid, va);
-	}
-	Pde* pde;
-	u_long va = base | (base >> 10) | (base >> 20);
-	try(pgdir_walk(pgdir, va, 1, &pde));
-	return count;
+    int count = 0;
+
+    for (u_int i = 0; i < 1024; i++) {
+        u_long va = base + i * PAGE_SIZE;
+        Pte *pte;
+
+        try(pgdir_walk(pgdir, va, 0, &pte));
+        if (pte == NULL || !(*pte & PTE_V)) {
+            continue;
+        }
+
+        page_remove(pgdir, asid, va);
+        count++;
+    }
+
+    pgdir[PDX(base)] = PADDR(pgdir) | PTE_C_CACHEABLE | PTE_V;
+
+    for (u_int i = 0; i < 1024; i++) {
+        tlb_invalidate(asid, base + i * PAGE_SIZE);
+    }
+
+    return count;
 }
+
 
 u_long pte_va(u_long base, u_int pdeno, u_int pteno) {
 	/* Your Code Here (2/4) */
