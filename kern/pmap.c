@@ -521,7 +521,7 @@ int create_self_map(Pde *pgdir, u_int asid, u_long base) {
 		u_long va = base + i * PAGE_SIZE;
 		Pte* pte;
 		try(pgdir_walk(pgdir, va, 0, &pte));
-		if (pte == NULL) {
+		if (pte == NULL || !(*pte & PTE_V)) {
 			continue;
 		}
 		count++;
@@ -548,8 +548,13 @@ int remove_all_self_map(Pde *pgdir, u_int asid) {
 	/* Your Code Here (4/4) */
 	for (u_int i = 0 ; i < 1024 ; ++i) {
 		Pde* pde = pgdir + i;
-		u_long va = (u_long) pde;
+		u_long va = PTE_ADDR(pde);
 		struct Page* pp = page_lookup(pgdir, va, NULL);
+		
+		if (pp == NULL || !(*pde & PTE_V)) {
+			continue;
+		}
+		
 		if (page2pa(pp) == ((*pde >> PGSHIFT) << PGSHIFT)) {
 			page_remove(pgdir, asid, va);
 			count++;
