@@ -549,7 +549,7 @@ int remove_all_self_map(Pde *pgdir, u_int asid) {
 	for (u_int i = 0 ; i < 1024 ; ++i) {
 		Pde* pde = pgdir + i;
 		u_long va = (u_long) pde;
-		Page* pp = page_lookup(pgdir, va, NULL);
+		struct Page* pp = page_lookup(pgdir, va, NULL);
 		if (page2pa(pp) == ((*pde >> PGSHIFT) << PGSHIFT)) {
 			page_remove(pgdir, asid, va);
 			count++;
