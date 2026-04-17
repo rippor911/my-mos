@@ -517,6 +517,7 @@ void page_check(void) {
 int create_self_map(Pde *pgdir, u_int asid, u_long base) {
     int count = 0;
 
+    // Step 1: Remove Mapped page in [base, base + 1024 * PAGE_SIZE)
     for (u_int i = 0; i < 1024; i++) {
         u_long va = base + i * PAGE_SIZE;
         Pte *pte;
@@ -530,11 +531,8 @@ int create_self_map(Pde *pgdir, u_int asid, u_long base) {
         count++;
     }
 
+    // Step 2: 让页表能根据高 10 位找到页目录基地址
     pgdir[PDX(base)] = PADDR(pgdir) | PTE_C_CACHEABLE | PTE_V;
-
-    for (u_int i = 0; i < 1024; i++) {
-        tlb_invalidate(asid, base + i * PAGE_SIZE);
-    }
 
     return count;
 }
