@@ -559,9 +559,11 @@ int remove_all_self_map(Pde *pgdir, u_int asid) {
 		}
 		
 		if (PTE_ADDR(*pde) == PADDR(pgdir)) {
+			*pde = 0;	
 			count++;
 			u_long base = ((u_long)(pde - pgdir)) << 22;
-    			
+    				
+
 			for (u_int i = 0; i < 1024; i++) {
         			u_long va = base + i * PAGE_SIZE;
         			tlb_invalidate(asid, va);
