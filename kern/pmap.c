@@ -513,3 +513,25 @@ void page_check(void) {
 	
 	printk("page_check() succeeded!\n");
 }
+
+int create_self_map(Pde *pgdir, u_int asid, u_long base) {
+	int count = 0;
+	/* Your Code Here (1/4) */
+	return count;
+}
+
+u_long pte_va(u_long base, u_int pdeno, u_int pteno) {
+	/* Your Code Here (2/4) */
+	return base | (pdeno << 12) | (pteno << 2);
+}
+
+u_long pde_va(u_long base, u_int pdeno) {
+	/* Your Code Here (3/4) */
+	return base | (base >> 10) | (pdeno << 2);
+}
+
+int remove_all_self_map(Pde *pgdir, u_int asid) {
+	int count = 0;
+	/* Your Code Here (4/4) */
+	return count;
+}
