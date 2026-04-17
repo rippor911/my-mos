@@ -527,20 +527,20 @@ int create_self_map(Pde *pgdir, u_int asid, u_long base) {
 		page_remove(pgdir, asid, va);
 	}
 	Pde* pde;
-	u_long i = 0;
-	for (pde = pgdir ; i < 1024 ; pde++) {
-		*pde = PADDR((base + i * PAGE_SIZE)) | PTE_V;
-		++i;
-	}
+	u_long va = (u_long) pgdir;
+	try(pgdir_walk(pgdir, va, 1, &pde));
+	*pde = (*pde | PTE_V) & (~PTE_D);
 	return count;
 }
 
 u_long pte_va(u_long base, u_int pdeno, u_int pteno) {
 	/* Your Code Here (2/4) */
+	return base | (pdeno << 12) | (pteno << 2);
 }
 
 u_long pde_va(u_long base, u_int pdeno) {
 	/* Your Code Here (3/4) */
+	return base | (base >> 10) | (pdeno << 2);
 }
 
 int remove_all_self_map(Pde *pgdir, u_int asid) {
