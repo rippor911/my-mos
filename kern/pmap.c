@@ -546,6 +546,19 @@ u_long pde_va(u_long base, u_int pdeno) {
 int remove_all_self_map(Pde *pgdir, u_int asid) {
 	int count = 0;
 	/* Your Code Here (4/4) */
+	for (u_int i = 0 ; i < 1024 ; ++i) {
+		Pde* pde = pgdir + i;
+		u_long va = (u_long) pde;
+		Page* pp = page_lookup(pgdir, va, NULL);
+		if (page2pa(pp) == ((*pde >> PGSHIFT) << PGSHIFT)) {
+			page_remove(pgdir, asid, va);
+			count++;
 
+			u_long base = (va >> 22) << 22;
+			for (u_long j = 0 ; j < 1024 ; ++j) {
+				tlb_invalidate(asid, base + j * PAGE_SIZE);
+			}
+		}
+	}
 	return count;
 }
