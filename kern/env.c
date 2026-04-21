@@ -147,7 +147,7 @@ void env_init(void) {
 	 * 'TAILQ_INIT'. */
 	/* Exercise 3.1: Your code here. (1/2) */
     LIST_INIT((&env_free_list));
-    TALIQ_INIT((&env_sched_list));
+    TAILQ_INIT((&env_sched_list));
 
 	/* Step 2: Traverse the elements of 'envs' array, set their status to 'ENV_FREE' and insert
 	 * them into the 'env_free_list'. Make sure, after the insertion, the order of envs in the
@@ -254,7 +254,7 @@ int env_alloc(struct Env **new, u_int parent_id) {
 	e->env_user_tlb_mod_entry = 0; // for lab4
 	e->env_runs = 0;	       // for lab6
 	/* Exercise 3.4: Your code here. (3/4) */
-    try(asid_alloc(&env_asid));
+    try(asid_alloc(&e->env_asid));
     e->env_id = mkenvid(e);
     e->env_parent_id = parent_id;
 
@@ -269,7 +269,7 @@ int env_alloc(struct Env **new, u_int parent_id) {
 
 	/* Step 5: Remove the new Env from env_free_list. */
 	/* Exercise 3.4: Your code here. (4/4) */
-    LIST_FIRST(&env_free_list) = LIST_NEXT(e, env_link);
+    LIST_REMOVE(e, env_link);
 
 	*new = e;
 	return 0;
@@ -368,7 +368,7 @@ struct Env *env_create(const void *binary, size_t size, int priority) {
 	 * 'env_sched_list' using 'TAILQ_INSERT_HEAD'. */
 	/* Exercise 3.7: Your code here. (3/3) */
     load_icode(e, binary, size);
-    TALIQ_INSERT_HEAD(&env_sched_list, e, env_sched_link);
+    TAILQ_INSERT_HEAD(&env_sched_list, e, env_sched_link);
 	return e;
 }
 
@@ -482,7 +482,7 @@ void env_run(struct Env *e) {
 	 *    returning to the kernel caller, making 'env_run' a 'noreturn' function as well.
 	 */
 	/* Exercise 3.8: Your code here. (2/2) */
-    env_pop_tf(*((struct Trapframe*)KSTACKTOP - 1), curenv->env_asid);
+    env_pop_tf(((struct Trapframe*)KSTACKTOP - 1), curenv->env_asid);
 }
 
 void env_check() {
