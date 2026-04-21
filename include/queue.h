@@ -96,6 +96,7 @@
 
 /*
  * Reset the list named "head" to the empty list.
+ * struct xxx_list *
  */
 #define LIST_INIT(head)                                                                            \
 	do {                                                                                       \
