@@ -43,7 +43,7 @@ void schedule(int yield) {
             TAILQ_INSERT_TAIL(&env_sched_list, e, env_sched_link);
         }
         e = TAILQ_FIRST(&env_sched_list);
-        count = e->env_priority;
+        count = e.env_priority;
     } else {
         count--;
     }
