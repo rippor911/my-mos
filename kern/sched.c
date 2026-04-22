@@ -36,16 +36,17 @@ void schedule(int yield) {
 	 */
 	/* Exercise 3.12: Your code here. */
 
-    if (e == NULL || count == 0 || e->env_status != ENV_RUNNABLE || yield) {
-        panic_on(TAILQ_EMPTY(&env_sched_list));
-        if (e != NULL && e->env_status == ENV_RUNNABLE) {
-            TAILQ_REMOVE(&env_sched_list, e, env_sched_link);
-            TAILQ_INSERT_TAIL(&env_sched_list, e, env_sched_link);
-        }
-        e = TAILQ_FIRST(&env_sched_list);
-        count = e.env_priority;
-    } else {
+    	if (e == NULL || count == 0 || e->env_status != ENV_RUNNABLE || yield) {
+        	if (e != NULL && e->env_status == ENV_RUNNABLE) {
+            		TAILQ_REMOVE(&env_sched_list, e, env_sched_link);
+            		TAILQ_INSERT_TAIL(&env_sched_list, e, env_sched_link);
+        	}
+        	e = TAILQ_FIRST(&env_sched_list);
+        	if (e == NULL) {
+			panic("schedule: no runnable envs\n");
+		}
+		count = e->env_pri;
+    	}
         count--;
-    }
-    env_run(e);
+    	env_run(e);
 }

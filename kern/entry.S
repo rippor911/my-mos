@@ -17,17 +17,9 @@ exc_gen_entry:
 	mfc0    t0, CP0_STATUS
 	and     t0, t0, ~(STATUS_UM | STATUS_EXL | STATUS_IE)
 	mtc0    t0, CP0_STATUS
-<<<<<<< HEAD
     
-    /* Exercise 3.9: Your code here. */
-    
-    mfc0 t0, CP0_CAUSE
-    andi t0, 0x7c
-    lw t0, exception_handlers(t0)
-    jr t0
-=======
-	/* Exercise 3.9: Your code here. */
-	andi t0, 0x7c
-	lw t0, exception_handlers(t0)
-	jr t0
->>>>>>> 77e0d2927a36f73d34c6e1cc78ef7d2f1f6436fe
+    	/* Exercise 3.9: Your code here. */
+   	mfc0 t0, CP0_CAUSE
+    	andi t0, 0x7c
+    	lw t0, exception_handlers(t0)
+    	jr t0
