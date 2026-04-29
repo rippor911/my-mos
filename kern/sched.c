@@ -14,9 +14,35 @@
  *   2. Use variable 'env_sched_list', which contains and only contains all runnable envs.
  *   3. You shouldn't use any 'return' statement because this function is 'noreturn'.
  */
+struct Env *last_RR = NULL;
 void schedule(int yield) {
+	
+	static int clock = -1;
+	clock++;
+
+	struct Env *env;
+	struct Env *choose = NULL;
+	LIST_FOREACH (env, &env_edf_sched_list, env_edf_sched_link) {
+		if (clock == env->env_period_deadline) {
+			env->env_period_deadline += env->env_edf_period;
+			env->env_runtime_left = env->env_edf_runtime;
+		}
+		if (env->env_runtime_left > 0) {
+			if (choose == NULL) {
+				choose = env;
+			} else if (choose->env_period_deadline > env->env_period_deadline || (choose->env_period_deadline == env->env_period_deadline && choose->env_id > env->env_id)) {
+				choose = env;
+			}
+		}
+	}
+	if (choose != NULL) {
+		choose->env_runtime_left--;
+		env_run(choose);
+		return;
+	}
+	
 	static int count = 0; // remaining time slices of current env
-	struct Env *e = curenv;
+	struct Env *e = last_RR;
 
 	/* We always decrease the 'count' by 1.
 	 *
@@ -35,7 +61,6 @@ void schedule(int yield) {
 	 *   'TAILQ_FIRST', 'TAILQ_REMOVE', 'TAILQ_INSERT_TAIL'
 	 */
 	/* Exercise 3.12: Your code here. */
-
     	if (e == NULL || count == 0 || e->env_status != ENV_RUNNABLE || yield) {
         	if (e != NULL && e->env_status == ENV_RUNNABLE) {
             		TAILQ_REMOVE(&env_sched_list, e, env_sched_link);
@@ -48,5 +73,6 @@ void schedule(int yield) {
 		count = e->env_pri;
     	}
         count--;
+	last_RR = e;
     	env_run(e);
 }

@@ -26,6 +26,13 @@ struct Env {
 	Pde *env_pgdir;			 // page directory
 	TAILQ_ENTRY(Env) env_sched_link; // intrusive entry in 'env_sched_list'
 	u_int env_pri;			 // schedule priority
+	
+	// pre-exam
+	LIST_ENTRY(Env) env_edf_sched_link;
+	u_int env_edf_runtime;
+	u_int env_edf_period;
+	u_int env_period_deadline;
+	u_int env_runtime_left;
 
 	// Lab 4 IPC
 	u_int env_ipc_value;   // the value sent to us
@@ -57,6 +64,12 @@ void env_run(struct Env *e) __attribute__((noreturn));
 
 void env_check(void);
 void envid2env_check(void);
+
+LIST_HEAD(Env_edf_sched_list, Env);
+
+extern struct Env_edf_sched_list env_edf_sched_list;
+
+struct Env *env_create_edf(const void *bindary, size_t size, int runtime, int period);
 
 #define ENV_CREATE_PRIORITY(x, y)                                                                  \
 	({                                                                                         \
