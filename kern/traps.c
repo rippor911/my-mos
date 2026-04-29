@@ -42,7 +42,7 @@ void do_adel(struct Trapframe *tf) {
 	u_long old_inst = *inst;
 	u_long old_addr = old_inst & 0xffff;
 	u_long new_addr = old_addr - (badvaddr & 0x3);
-	u_long new_inst = ((old_inst >> 16) << 16) | new_addr;
+	u_long new_inst = ((old_inst >> 16) << 16) | (new_addr & 0xffff);
 	*inst = new_inst;	
 
 	printk("AdEL handled, new imm is : %04x\n", new_inst & 0xffff);	
@@ -58,7 +58,7 @@ void do_ades(struct Trapframe *tf) {
         u_long old_inst = *inst;
         u_long old_addr = old_inst & 0xffff;
         u_long new_addr = old_addr - (badvaddr & 0x3);
-        u_long new_inst = ((old_inst >> 16) << 16) | new_addr;
+        u_long new_inst = ((old_inst >> 16) << 16) | (new_addr & 0xffff);
         *inst = new_inst;	
 	
 	printk("AdES handled, new imm is : %04x\n", new_inst & 0xffff);
