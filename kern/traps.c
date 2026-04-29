@@ -54,7 +54,7 @@ void do_bp(struct Trapframe *tf) {
        
        if (index < 0) {
            new_imm = 0;
-       } else if (index > a0) {
+       } else if (index >= a0) {
            new_imm = (short)((a0 - 1) << 2);
        }
        
