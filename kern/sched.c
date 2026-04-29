@@ -14,9 +14,41 @@
  *   2. Use variable 'env_sched_list', which contains and only contains all runnable envs.
  *   3. You shouldn't use any 'return' statement because this function is 'noreturn'.
  */
+struct Env *last_rr_env = NULL;
+int _check (struct Env* choose, struct Env* env) {
+	if (choose->env_runtime_left > env->env_runtime_left) {
+		return 1;
+	} else if (choose->env_runtime_left == env->env_runtime_left) {
+		if (choose->env_id > env->env_id) {
+			return 1;
+		}
+	}
+	return 0;
+}
 void schedule(int yield) {
+
+	struct Env *choose = NULL;
+	struct Env *env;
+	LIST_FOREACH (env, &env_srtf_sched_list, env_srtf_sched_link) {
+		if (env->env_runtime_left > 0) {
+			if (choose == NULL) {
+				choose = env;
+			} else if (_check(choose, env)) {
+				choose = env;
+			}
+		}
+	}
+	if (choose != NULL) {
+		choose->env_runtime_left--;
+		if (choose->env_runtime_left == 0) {
+			LIST_REMOVE(choose, env_srtf_sched_link);
+		}
+		env_run(choose);
+		return;
+	}
+
 	static int count = 0; // remaining time slices of current env
-	struct Env *e = curenv;
+	struct Env *e = last_rr_env;
 
 	/* We always decrease the 'count' by 1.
 	 *
@@ -48,5 +80,6 @@ void schedule(int yield) {
 		count = e->env_pri;
     	}
         count--;
+	last_rr_env = e;
     	env_run(e);
 }

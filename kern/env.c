@@ -13,6 +13,7 @@ static struct Env_list env_free_list; // Free list
 
 // Invariant: 'env' in 'env_sched_list' iff. 'env->env_status' is 'RUNNABLE'.
 struct Env_sched_list env_sched_list; // Runnable list
+struct Env_srtf_sched_list env_srtf_sched_list; // SRTF 调度队列
 
 static Pde *base_pgdir;
 
@@ -368,6 +369,19 @@ struct Env *env_create(const void *binary, size_t size, int priority) {
     	load_icode(e, binary, size);
     	TAILQ_INSERT_HEAD(&env_sched_list, e, env_sched_link);
 	return e;
+}
+
+struct Env *env_create_srtf(const void *binary, size_t size, int runtime) {
+        struct Env *e;
+        panic_on(env_alloc(&e, 0));
+
+        e->env_total_runtime = runtime;
+	e->env_runtime_left = runtime;
+        e->env_status = ENV_RUNNABLE;
+
+        load_icode(e, binary, size);
+        LIST_INSERT_HEAD(&env_srtf_sched_list, e, env_srtf_sched_link);
+        return e;
 }
 
 /* Overview:

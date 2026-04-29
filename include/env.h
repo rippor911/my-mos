@@ -27,6 +27,11 @@ struct Env {
 	TAILQ_ENTRY(Env) env_sched_link; // intrusive entry in 'env_sched_list'
 	u_int env_pri;			 // schedule priority
 
+	// exam
+	LIST_ENTRY(Env) env_srtf_sched_link; // 构造 env_srtf_sched_list 的链表项
+	u_int env_total_runtime; // SRTF 调度参数：进程总共需要运行的时间片
+	u_int env_runtime_left; // 进程剩余需要运行的时间片
+
 	// Lab 4 IPC
 	u_int env_ipc_value;   // the value sent to us
 	u_int env_ipc_from;    // envid of the sender
@@ -71,5 +76,12 @@ void envid2env_check(void);
 		extern u_int binary_##x##_size;                                                    \
 		env_create(binary_##x##_start, (u_int)binary_##x##_size, 1);                       \
 	})
+
+// lab3 exam
+LIST_HEAD(Env_srtf_sched_list, Env);
+
+extern struct Env_srtf_sched_list env_srtf_sched_list; // SRTF 调度队列
+
+struct Env *env_create_srtf(const void *binary, size_t size, int runtime);
 
 #endif // !_ENV_H_
