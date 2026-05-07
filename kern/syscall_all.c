@@ -398,16 +398,19 @@ int sys_ipc_try_send(u_int envid, u_int value, u_int srcva, u_int perm) {
 	if (srcva != 0 && is_illegal_va(srcva)) {
 		return -E_INVAL;
 	}
+	
 	/* Step 2: Convert 'envid' to 'struct Env *e'. */
 	/* This is the only syscall where the 'envid2env' should be used with 'checkperm' UNSET,
 	 * because the target env is not restricted to 'curenv''s children. */
 	/* Exercise 4.8: Your code here. (5/8) */
 	try(envid2env(envid, &e, 0));
+	
 	/* Step 3: Check if the target is waiting for a message. */
 	/* Exercise 4.8: Your code here. (6/8) */
 	if (!e->env_ipc_recving) {
 		return -E_IPC_NOT_RECV;
 	}
+	
 	/* Step 4: Set the target's ipc fields. */
 	e->env_ipc_value = value;
 	e->env_ipc_from = curenv->env_id;
@@ -419,16 +422,17 @@ int sys_ipc_try_send(u_int envid, u_int value, u_int srcva, u_int perm) {
 	/* Exercise 4.8: Your code here. (7/8) */
 	e->env_status = ENV_RUNNABLE;
 	TAILQ_INSERT_TAIL(&env_sched_list, e, env_sched_link);
+	
 	/* Step 6: If 'srcva' is not zero, map the page at 'srcva' in 'curenv' to 'e->env_ipc_dstva'
 	 * in 'e'. */
 	/* Return -E_INVAL if 'srcva' is not zero and not mapped in 'curenv'. */
 	if (srcva != 0) {
 		/* Exercise 4.8: Your code here. (8/8) */
-		p = page_lookup(curenv->env_pgdir, e->env_ipc_dstva, NULL);
+		p = page_lookup(curenv->env_pgdir, srcva, NULL);
 		if (p == NULL) {
 			return -E_INVAL;
 		}
-		page_insert(e->env_pgdir, e->env_asid, p, srcva, e->env_ipc_perm);
+		try(page_insert(e->env_pgdir, e->env_asid, p, e->env_ipc_dstva, e->env_ipc_perm));
 	}
 	return 0;
 }
