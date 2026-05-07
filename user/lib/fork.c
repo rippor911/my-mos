@@ -21,17 +21,22 @@ static void __attribute__((noreturn)) cow_entry(struct Trapframe *tf) {
 	/* Hint: Use 'vpt' and 'VPN' to find the page table entry. If the 'perm' doesn't have
 	 * 'PTE_COW', launch a 'user_panic'. */
 	/* Exercise 4.13: Your code here. (1/6) */
-
+	Pte* pte = vpt + VPN(va);
+	perm = PTE_FLAG(*pte);
+	if (!(perm & PTE_COW)) {
+		user_panic("user_cow_handler: perm has no PTE_COW");
+	}
 	/* Step 2: Remove 'PTE_COW' from the 'perm', and add 'PTE_D' to it. */
 	/* Exercise 4.13: Your code here. (2/6) */
-
+	perm &= ~PTE_COW;
+	perm |= PTE_D;
 	/* Step 3: Allocate a new page at 'UCOW'. */
 	/* Exercise 4.13: Your code here. (3/6) */
-
+	syscall_mem_alloc(0, (void*)UCOW, perm);
 	/* Step 4: Copy the content of the faulting page at 'va' to 'UCOW'. */
 	/* Hint: 'va' may not be aligned to a page! */
 	/* Exercise 4.13: Your code here. (4/6) */
-
+	memcpy
 	// Step 5: Map the page at 'UCOW' to 'va' with the new 'perm'.
 	/* Exercise 4.13: Your code here. (5/6) */
 
@@ -72,15 +77,34 @@ static void duppage(u_int envid, u_int vpn) {
 	/* Step 1: Get the permission of the page. */
 	/* Hint: Use 'vpt' to find the page table entry. */
 	/* Exercise 4.10: Your code here. (1/2) */
-
+	Pte* pte = vpt + vpn;
+	perm = *pte & (PAGE_SIZE - 1);
+	addr = vpn << PGSHIFT;
 	/* Step 2: If the page is writable, and not shared with children, and not marked as COW yet,
 	 * then map it as copy-on-write, both in the parent (0) and the child (envid). */
 	/* Hint: The page should be first mapped to the child before remapped in the parent. (Why?)
 	 */
-	/* Exercise 4.10: Your code here. (2/2) */
+	/* Exercise 4.10: Your code here. (2/2) */	
+	void* va = (void*) addr;
+	if (!(perm & PTE_D) || (perm & PTE_COW) || (perm & PTE_LIBRARY)) {	
+		r = syscall_mem_map(0, va, envid, va, perm);
+		if (r < 0) {
+			user_panic("user panic mem map error: %d", r);
+		}
+	} else {
+		u_int new_perm = ((perm | PTE_COW) & ~PTE_D);
 
+		r = syscall_mem_map(0, va, envid, va, new_perm);
+		if (r < 0) {
+			user_panic("user panic mem map error: %d", r);
+		}
+		
+		r = syscall_mem_map(0, va, 0, va, new_perm);
+		if (r < 0) {
+			user_panic("user panic mem map error: %d", r);
+		}
+	}
 }
-
 /* Overview:
  *   User-level 'fork'. Create a child and then copy our address space.
  *   Set up ours and its TLB Mod user exception entry to 'cow_entry'.

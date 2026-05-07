@@ -1,0 +1,92 @@
+mk/tests.mk:	ifneq ($(pre-env-run),)
+mk/tests.mk:		CFLAGS += -DMOS_PRE_ENV_RUN="$(pre-env-run)"
+mk/tests.mk:		ifneq ($(pre-env-run-stmt),)
+mk/tests.mk:			CFLAGS += -DMOS_PRE_ENV_RUN_STMT=$(pre-env-run-stmt)
+mk/tests.mk:ifneq ($(pre-env-run),)
+mk/tests.mk:pre-env-run: $(test_dir) include/generated
+mk/tests.mk:	echo "#include \"$$(realpath $(pre-env-run))\"" > include/generated/pre_env_run.h
+mk/tests.mk:init: pre-env-run
+kern/panic.c:		printk("curenv:    %x (id = 0x%x, off = %d)\n", curenv, curenv->env_id,
+kern/env.c:// Invariant: 'env' in 'env_sched_list' iff. 'env->env_status' is 'RUNNABLE'.
+kern/env.c:	if (checkperm && e != curenv && e->env_parent_id != curenv->env_id) {
+kern/env.c:	/* Step 3: Insert 'p' into 'env->env_pgdir' at 'va' with 'perm'. */
+kern/env.c:	return page_insert(env->env_pgdir, env->env_asid, p, va, perm);
+kern/env.c:	printk("[%08x] free env %08x\n", curenv ? curenv->env_id : 0, e->env_id);
+kern/env.c:	 *   'curenv->env_tf' first.
+kern/env.c:		curenv->env_tf = *((struct Trapframe *)KSTACKTOP - 1);
+kern/env.c:	curenv->env_runs++; // lab6
+kern/env.c:	/* Step 3: Change 'cur_pgdir' to 'curenv->env_pgdir', switching to its address space. */
+kern/env.c:    	cur_pgdir = curenv->env_pgdir;
+kern/env.c:	 *  - You should use 'curenv->env_asid' here.
+kern/env.c:    	env_pop_tf(&curenv->env_tf, curenv->env_asid);
+kern/tlbex.c:	if (curenv->env_user_tlb_mod_entry) {
+kern/tlbex.c:		// Hint: Set 'cp0_epc' in the context 'tf' to 'curenv->env_user_tlb_mod_entry'.
+kern/syscall_all.c:	return curenv->env_id;
+kern/syscall_all.c:	printk("[%08x] destroying %08x\n", curenv->env_id, e->env_id);
+kern/syscall_all.c:	return page_insert(env->env_pgdir, env->env_asid, pp, va, perm);
+kern/syscall_all.c:	pp = page_lookup(srcenv->env_pgdir, srcva, NULL);
+kern/syscall_all.c:	return page_insert(dstenv->env_pgdir, dstenv->env_asid, pp, dstva, perm);
+kern/syscall_all.c:	env->env_status = status;
+kern/syscall_all.c:		env->env_tf = *tf;
+kern/syscall_all.c:	/* Step 2: Set 'curenv->env_ipc_recving' to 1. */
+kern/syscall_all.c:	curenv->env_ipc_recving = 1;
+kern/syscall_all.c:	/* Step 3: Set the value of 'curenv->env_ipc_dstva'. */
+kern/syscall_all.c:	curenv->env_ipc_dstva = dstva;
+kern/syscall_all.c:	curenv->env_status = ENV_NOT_RUNNABLE;
+kern/syscall_all.c:	e->env_ipc_from = curenv->env_id;
+tests/lab3_4/kernel.mk:pre-env-run := $(test_dir)/pre_env_run.c
+tests/lab3_3/kernel.mk:pre-env-run := $(test_dir)/pre_env_run.c
+tests/lab4_6/ppa.c:	u_int me = env->env_id;
+tests/lab4_6/ppa.c:	u_int me = env->env_id;
+tests/lab4_6/ppa.c:	u_int pvt = env->env_id;
+tests/lab4_6/ppa.c:		srvs[i] = env->env_id;
+status:mk/tests.mk:	ifneq ($(pre-env-run),)
+status:mk/tests.mk:		CFLAGS += -DMOS_PRE_ENV_RUN="$(pre-env-run)"
+status:mk/tests.mk:		ifneq ($(pre-env-run-stmt),)
+status:mk/tests.mk:			CFLAGS += -DMOS_PRE_ENV_RUN_STMT=$(pre-env-run-stmt)
+status:mk/tests.mk:ifneq ($(pre-env-run),)
+status:mk/tests.mk:pre-env-run: $(test_dir) include/generated
+status:mk/tests.mk:	echo "#include \"$$(realpath $(pre-env-run))\"" > include/generated/pre_env_run.h
+status:mk/tests.mk:init: pre-env-run
+status:kern/panic.c:		printk("curenv:    %x (id = 0x%x, off = %d)\n", curenv, curenv->env_id,
+status:kern/env.c:// Invariant: 'env' in 'env_sched_list' iff. 'env->env_status' is 'RUNNABLE'.
+status:kern/env.c:	if (checkperm && e != curenv && e->env_parent_id != curenv->env_id) {
+status:kern/env.c:	/* Step 3: Insert 'p' into 'env->env_pgdir' at 'va' with 'perm'. */
+status:kern/env.c:	return page_insert(env->env_pgdir, env->env_asid, p, va, perm);
+status:kern/env.c:	printk("[%08x] free env %08x\n", curenv ? curenv->env_id : 0, e->env_id);
+status:kern/env.c:	 *   'curenv->env_tf' first.
+status:kern/env.c:		curenv->env_tf = *((struct Trapframe *)KSTACKTOP - 1);
+status:kern/env.c:	curenv->env_runs++; // lab6
+status:kern/env.c:	/* Step 3: Change 'cur_pgdir' to 'curenv->env_pgdir', switching to its address space. */
+status:kern/env.c:    	cur_pgdir = curenv->env_pgdir;
+status:kern/env.c:	 *  - You should use 'curenv->env_asid' here.
+status:kern/env.c:    	env_pop_tf(&curenv->env_tf, curenv->env_asid);
+status:kern/tlbex.c:	if (curenv->env_user_tlb_mod_entry) {
+status:kern/tlbex.c:		// Hint: Set 'cp0_epc' in the context 'tf' to 'curenv->env_user_tlb_mod_entry'.
+status:kern/syscall_all.c:	return curenv->env_id;
+status:kern/syscall_all.c:	printk("[%08x] destroying %08x\n", curenv->env_id, e->env_id);
+status:kern/syscall_all.c:	return page_insert(env->env_pgdir, env->env_asid, pp, va, perm);
+status:kern/syscall_all.c:	pp = page_lookup(srcenv->env_pgdir, srcva, NULL);
+status:kern/syscall_all.c:	return page_insert(dstenv->env_pgdir, dstenv->env_asid, pp, dstva, perm);
+status:kern/syscall_all.c:	env->env_status = status;
+status:kern/syscall_all.c:		env->env_tf = *tf;
+status:kern/syscall_all.c:	/* Step 2: Set 'curenv->env_ipc_recving' to 1. */
+status:kern/syscall_all.c:	curenv->env_ipc_recving = 1;
+status:kern/syscall_all.c:	/* Step 3: Set the value of 'curenv->env_ipc_dstva'. */
+status:kern/syscall_all.c:	curenv->env_ipc_dstva = dstva;
+status:kern/syscall_all.c:	curenv->env_status = ENV_NOT_RUNNABLE;
+status:kern/syscall_all.c:	e->env_ipc_from = curenv->env_id;
+status:tests/lab3_4/kernel.mk:pre-env-run := $(test_dir)/pre_env_run.c
+status:tests/lab3_3/kernel.mk:pre-env-run := $(test_dir)/pre_env_run.c
+status:tests/lab4_6/ppa.c:	u_int me = env->env_id;
+status:tests/lab4_6/ppa.c:	u_int me = env->env_id;
+status:tests/lab4_6/ppa.c:	u_int pvt = env->env_id;
+status:tests/lab4_6/ppa.c:		srvs[i] = env->env_id;
+status:user/lib/fork.c:	if (env->env_user_tlb_mod_entry != (u_int)cow_entry) {
+status:user/lib/ipc.c:		*whom = env->env_ipc_from;
+status:user/lib/ipc.c:		*perm = env->env_ipc_perm;
+status:user/lib/ipc.c:	return env->env_ipc_value;
+user/lib/fork.c:	if (env->env_user_tlb_mod_entry != (u_int)cow_entry) {
+user/lib/ipc.c:		*whom = env->env_ipc_from;
+user/lib/ipc.c:		*perm = env->env_ipc_perm;
+user/lib/ipc.c:	return env->env_ipc_value;
