@@ -135,7 +135,7 @@ int fork(void) {
 	/* Step 3: Map all mapped pages below 'USTACKTOP' into the child's address space. */
 	// Hint: You should use 'duppage'.
 	/* Exercise 4.15: Your code here. (1/2) */
-	for (i = 0 ; i < PDX(USTACKTOP) ; ++i) {
+	for (i = 0 ; i < PDX(UXSTACKTOP) ; ++i) {
 		if ((vpd[i]) & PTE_V) {
 			u_int j;
 			for (j = 0 ; j < (PAGE_SIZE / sizeof(Pte)) ; ++j) {
@@ -143,7 +143,7 @@ int fork(void) {
 				if (va >= USTACKTOP) {
 					break;
 				}
-				if ((vpt[j]) & PTE_V) {
+				if ((vpt[VPN(va)]) & PTE_V) {
 					duppage(child, VPN(va));
 				}
 			}
