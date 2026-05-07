@@ -69,7 +69,7 @@ alias gco='git checkout'
 alias gb='git branch'
 
 # grep alias, avoid conflicting with git push
-alias gr='grep -rh --color=auto'
+alias gr='grep -r --color=auto'
 
 # bash settings
 alias reload='source ~/.bashrc'

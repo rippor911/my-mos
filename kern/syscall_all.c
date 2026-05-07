@@ -277,7 +277,7 @@ int sys_set_env_status(u_int envid, u_int status) {
 	}
 	/* Step 2: Convert the envid to its corresponding 'struct Env *' using 'envid2env'. */
 	/* Exercise 4.14: Your code here. (2/3) */
-	envid2env(envid, &env, 1);
+	try(envid2env(envid, &env, 1));
 	/* Step 3: Update 'env_sched_list' if the 'env_status' of 'env' is being changed. */
 	/* Exercise 4.14: Your code here. (3/3) */
 	if (env->env_status == ENV_NOT_RUNNABLE && status == ENV_RUNNABLE) {
@@ -391,7 +391,7 @@ int sys_ipc_try_send(u_int envid, u_int value, u_int srcva, u_int perm) {
 	/* This is the only syscall where the 'envid2env' should be used with 'checkperm' UNSET,
 	 * because the target env is not restricted to 'curenv''s children. */
 	/* Exercise 4.8: Your code here. (5/8) */
-	envid2env(envid, &e, 0);
+	try(envid2env(envid, &e, 0));
 	/* Step 3: Check if the target is waiting for a message. */
 	/* Exercise 4.8: Your code here. (6/8) */
 	if (!e->env_ipc_recving) {
@@ -413,7 +413,7 @@ int sys_ipc_try_send(u_int envid, u_int value, u_int srcva, u_int perm) {
 	/* Return -E_INVAL if 'srcva' is not zero and not mapped in 'curenv'. */
 	if (srcva != 0) {
 		/* Exercise 4.8: Your code here. (8/8) */
-		p = page_lookup(curenv->env_pgdir, srcva, NULL);
+		p = page_lookup(curenv->env_pgdir, e->env_ipc_dstva, NULL);
 		if (p == NULL) {
 			return -E_INVAL;
 		}

@@ -21,8 +21,7 @@ static void __attribute__((noreturn)) cow_entry(struct Trapframe *tf) {
 	/* Hint: Use 'vpt' and 'VPN' to find the page table entry. If the 'perm' doesn't have
 	 * 'PTE_COW', launch a 'user_panic'. */
 	/* Exercise 4.13: Your code here. (1/6) */
-	Pte* pte = vpt + VPN(va);
-	perm = (*pte) & 0xfff;
+	perm = vpt[VPN(va)] & 0xfff;
 	if (!(perm & PTE_COW)) {
 		user_panic("user_cow_handler: perm has no PTE_COW");
 	}
@@ -77,8 +76,7 @@ static void duppage(u_int envid, u_int vpn) {
 	/* Step 1: Get the permission of the page. */
 	/* Hint: Use 'vpt' to find the page table entry. */
 	/* Exercise 4.10: Your code here. (1/2) */
-	Pte* pte = vpt + vpn;
-	perm = *pte & (PAGE_SIZE - 1);
+	perm = vpt[vpn] & (PAGE_SIZE - 1);
 	addr = vpn << PGSHIFT;
 	/* Step 2: If the page is writable, and not shared with children, and not marked as COW yet,
 	 * then map it as copy-on-write, both in the parent (0) and the child (envid). */
@@ -137,9 +135,21 @@ int fork(void) {
 	/* Step 3: Map all mapped pages below 'USTACKTOP' into the child's address space. */
 	// Hint: You should use 'duppage'.
 	/* Exercise 4.15: Your code here. (1/2) */
-	for (i = 0 ; i < USTACKTOP ; i += PAGE_SIZE) {
-		duppage(child, VPN(i));
+	for (i = 0 ; i < PDX(USTACKTOP) ; ++i) {
+		if ((vpd[i]) & PTE_V) {
+			u_int j;
+			for (j = 0 ; j < (PAGE_SIZE / sizeof(Pte)) ; ++j) {
+				u_int va = (i * (PAGE_SIZE / sizeof(Pde)) + j) << PGSHIFT;
+				if (va >= USTACKTOP) {
+					break;
+				}
+				if ((vpt[j]) & PTE_V) {
+					duppage(child, VPN(va));
+				}
+			}
+		}
 	}
+
 	/* Step 4: Set up the child's tlb mod handler and set child's 'env_status' to
 	 * 'ENV_RUNNABLE'. */
 	/* Hint:
