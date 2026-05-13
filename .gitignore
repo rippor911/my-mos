@@ -19,3 +19,5 @@ __pycache__
 .qemu_log
 
 solution_version/
+
+codex.log
