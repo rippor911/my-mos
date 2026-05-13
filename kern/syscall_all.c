@@ -39,8 +39,8 @@ int sys_shm_new(u_int npage) {
         shm_pool[index].pages[i] = pp;
         pp->pp_ref++;
     }
-    shm_pool[i].npage = npage;
-    shm_pool[i].open = 1;
+    shm_pool[index].npage = npage;
+    shm_pool[index].open = 1;
 	return index;
 }
 
