@@ -5,8 +5,105 @@
 #include <printk.h>
 #include <sched.h>
 #include <syscall.h>
+#include <shm.h>
 
 extern struct Env *curenv;
+
+struct Shm shm_pool[N_SHM];
+
+int sys_shm_new(u_int npage) {
+	if (npage == 0 || npage > N_SHM_PAGE) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (5/8)
+    int i = 0;
+    while (i < N_SHM){
+        if (shm_pool[i].open == 0) {
+            break;
+        }
+        ++i;
+    }
+    if (i >= N_SHM) {
+        return -E_SHM_INVALID;
+    }
+    int index = i;
+    for (i = 0; i < npage; ++i) {
+        struct Page* pp;
+        if (page_alloc(&pp) == -E_NO_MEM) {
+            for (int j = 0 ; j < i ; ++j) {
+                page_decref(shm_pool[index].pages[j]);
+            }
+            return -E_NO_MEM;
+        }
+        shm_pool[index].pages[i] = pp;
+        pp->pp_ref++;
+    }
+    shm_pool[i].npage = npage;
+    shm_pool[i].open = 1;
+	return index;
+}
+
+int sys_shm_bind(int key, u_int va, u_int perm) {
+	if (key < 0 || key >= N_SHM) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (6/8)
+    if (shm_pool[key].open == 0) {
+        return -E_SHM_NOT_OPEN;
+    }
+    int npage = shm_pool[key].npage;
+	
+    for (int i = 0; i < npage; ++i) {
+        u_int vaddr = va + i * PAGE_SIZE;
+        try(
+            page_insert(
+                curenv->env_pgdir, 
+                curenv->env_asid, 
+                shm_pool[key].pages[i], 
+                vaddr, 
+                perm
+            )
+        );
+    }
+    return 0;
+}
+
+int sys_shm_unbind(int key, u_int va) {
+	if (key < 0 || key >= N_SHM) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (7/8)
+    if (shm_pool[key].open == 0) {
+        return -E_SHM_NOT_OPEN;
+    }
+
+    int npage = shm_pool[key].npage;
+    for (int i = 0; i < npage; ++i) {
+        u_int vaddr = va + i * PAGE_SIZE;
+        page_remove(curenv->env_pgdir, curenv->env_asid, vaddr);
+    }
+	return 0;
+}
+
+int sys_shm_free(int key) {
+	if (key < 0 || key >= N_SHM) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (8/8)
+    if (shm_pool[key].open == 0) {
+        return -E_SHM_NOT_OPEN;
+    }
+    int npage = shm_pool[key].npage;
+    for (int i = 0; i < npage; ++i) {
+        page_decref(shm_pool[key].pages[i]);
+    }
+    shm_pool[key].open = 0;
+	return 0;
+}
 
 /* Overview:
  * 	This function is used to print a character on screen.
@@ -522,6 +619,10 @@ void *syscall_table[MAX_SYSNO] = {
     [SYS_cgetc] = sys_cgetc,
     [SYS_write_dev] = sys_write_dev,
     [SYS_read_dev] = sys_read_dev,
+    [SYS_shm_new] = sys_shm_new,
+    [SYS_shm_bind] = sys_shm_bind,
+    [SYS_shm_unbind] = sys_shm_unbind,
+    [SYS_shm_free] = sys_shm_free,
 };
 
 /* Overview:
