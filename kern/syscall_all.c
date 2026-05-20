@@ -504,7 +504,7 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 }
 
 int ref(int va) {
-	if (is_illegal_va(va)) {
+	if (va < UTEMP || va >= ULIM) {
 		return -E_INVAL;
 	}
 	struct Page* pp = page_lookup(curenv->env_pgdir, va, NULL);
