@@ -281,7 +281,7 @@ int env_alloc(struct Env **new, u_int parent_id) {
   // HINT: 你可以使用 `dirty_init` 函数
   // 3. 初始化 log_entry 字段
   	e->log_enabled = 0;
-	dirty_init(&log_queue);
+	dirty_init(&e->log_queue);
 	e->log_entry = 0;
 
 	/* Step 5: Remove the new Env from env_free_list. */
