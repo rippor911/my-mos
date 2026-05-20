@@ -74,3 +74,7 @@ int syscall_read_dev(void *va, u_int dev, u_int size) {
 	/* Exercise 5.2: Your code here. (2/2) */
 
 }
+
+int syscall_trace_ref2(u_int a, u_int b) {
+	return msyscall(SYS_trace_ref2, a, b);
+}

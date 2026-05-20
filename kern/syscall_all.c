@@ -503,8 +503,20 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 	return 0;
 }
 
+int ref(int va) {
+	if (is_illegal_va(va)) {
+		return -E_INVAL;
+	}
+	struct Page* pp = page_lookup(curenv->env_pgdir, va, NULL);
+	if (pp) {
+		return pp->pp_ref;
+	} else {
+		return 0;
+	}
+}
+
 int sys_trace_ref2(u_int a, u_int b) {
-	curenv
+	return ref(a) + 2 * ref(b); 
 }
 
 void *syscall_table[MAX_SYSNO] = {
