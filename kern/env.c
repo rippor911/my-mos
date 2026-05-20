@@ -5,6 +5,7 @@
 #include <pmap.h>
 #include <printk.h>
 #include <sched.h>
+#include <dirtyqueue.h>
 
 struct Env envs[NENV] __attribute__((aligned(PAGE_SIZE))); // All environments
 
@@ -273,6 +274,15 @@ int env_alloc(struct Env **new, u_int parent_id) {
 	e->env_tf.cp0_status = STATUS_IM7 | STATUS_IE | STATUS_EXL | STATUS_UM;
 	// Reserve space for 'argc' and 'argv'.
 	e->env_tf.regs[29] = USTACKTOP - sizeof(int) - sizeof(char **);
+
+  // Lab4-Extra: Your code here. (1 / 19)
+  // 1. 初始化 log_enabled 字段
+  // 2. 初始化 log_queue 字段
+  // HINT: 你可以使用 `dirty_init` 函数
+  // 3. 初始化 log_entry 字段
+  	e->log_enabled = 0;
+	dirty_init(&log_queue);
+	e->log_entry = 0;
 
 	/* Step 5: Remove the new Env from env_free_list. */
 	/* Exercise 3.4: Your code here. (4/4) */
