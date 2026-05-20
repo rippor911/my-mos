@@ -113,13 +113,23 @@ void do_tlb_mod(struct Trapframe *tf) {
 
         // 5. 去除触发页面的脏页追踪标志，重新添加可写标志
         // Lab4-Extra: Your code here. (15 / 19)
+	u_long va = tf->cp0_badvaddr;
+	Pte* ppte;
+	struct Page* pp = page_lookup(curenv->env_pgdir, va, &ppte);
+	u_int perm = PTE_FLAGS(*ppte);
+	perm &= ~PTE_LOG;
+	perm |= PTE_D;
+	page_insert(curenv->env_pgdir, curenv->env_asid, pp, va, perm);
 
         // 6. 刷新 TLB：在更新页表项后，需要使用 `tlb_invalidate` 函数将 TLB 中的旧映射无效化
         // Lab4-Extra: Your code here. (16 / 19)
+	tlb_invalidate(curenv->env_asid, va);
 
         // 7. 将脏页的起始地址添加到脏页队列中
         // HINT: 使用 `ROUNDDOWN(a, n)` 宏，可以将整数 a 向下对齐到整数 n，该宏返回对齐后的值
         // Lab4-Extra: Your code here. (17 / 19)
+	dirty_add(&curenv->log_queue, ROUNDDOWN(va, PAGE_SIZE));
+
 
         // 8. 若队列已满
         if (dirty_is_full(&curenv->log_queue)) {
@@ -145,6 +155,9 @@ void do_tlb_mod(struct Trapframe *tf) {
                 // HINT: 脏页队列的容量为 ENV_MAX_DIRTY_LOG_COUNT （dirtyqueue.h）
                 // HINT: 将脏页记录按照一维数组的形式复制到用户异常栈，每个元素的大小为 sizeof(u_long)
                 // Lab4-Extra: Your code here. (18 / 19)
+		tmp_tf = *tf;
+		tf->regs[29] -= sizeof(u_long) * ENV_MAX_DIRTY_LOG_COUNT;
+                *(struct Trapframe *)tf->regs[29] = tmp_tf;
 
                 // 13. 记录脏页记录的起始地址
                 u_long user_log_addr = tf->regs[29];
@@ -153,6 +166,10 @@ void do_tlb_mod(struct Trapframe *tf) {
                 // HINT: 代码执行到此处，前提条件是脏页队列已满
                 // HINT: 脏页队列的容量为 ENV_MAX_DIRTY_LOG_COUNT （dirtyqueue.h）
                 // Lab4-Extra: Your code here. (19 / 19)
+		u_long* va = user_log_addr;
+		for (u_long i = 0; i < ENV_MAX_DIRTY_LOG_COUNT; ++i) {
+		*(va + i) = dirty_remove(&curenv->log_queue);
+		}
 
                 // 15. 设置陷阱帧的 a0 寄存器为保存的陷阱帧的起始地址
                 tf->regs[4] = user_tf_addr;
