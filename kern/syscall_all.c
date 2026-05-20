@@ -540,8 +540,8 @@ int sys_start_dirty_log(u_long va, u_long size) {
     // Lab4-Extra: Your code here. (6 / 19)
     for (u_long vaddr = va; vaddr < va + size; vaddr += PAGE_SIZE) {
         Pte* ppte = NULL;
-        struct Page* pp = page_lookup(curenv->env_pgdir, vaddr, &ppte);
-        if (pp == NULL || (*ppte) & PTE_D == 0) {
+        struct Page* pp = page_lookup(curpgdir, vaddr, &ppte);
+        if (pp == NULL || ((*ppte) & PTE_D) == 0) {
                 continue;
         }
         u_int perm = PTE_FLAGS(*ppte);
