@@ -118,7 +118,7 @@ int fsipc_remove(const char *path) {
 	// If the length of path is 0 or larger than 'MAXPATHLEN', return -E_BAD_PATH.
 	/* Exercise 5.12: Your code here. (1/3) */
     int len = strlen(path);
-    if (len == 0 || len > MAXPATHLEN) {
+    if (len == 0 || len >= MAXPATHLEN) {
         return -E_BAD_PATH;
     }
 

@@ -52,7 +52,7 @@ int open(const char *path, int mode) {
 	// Step 4: Map the file content using 'fsipc_map'.
 	for (int i = 0; i < size; i += PTMAP) {
 		/* Exercise 5.9: Your code here. (4/5) */
-        try(fsipc_map(fileid, i, (void*)va));        
+        try(fsipc_map(fileid, i, va + i));        
 	}
 
 	// Step 5: Return the number of file descriptor using 'fd2num'.
