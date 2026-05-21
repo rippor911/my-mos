@@ -155,9 +155,7 @@ void do_tlb_mod(struct Trapframe *tf) {
                 // HINT: 脏页队列的容量为 ENV_MAX_DIRTY_LOG_COUNT （dirtyqueue.h）
                 // HINT: 将脏页记录按照一维数组的形式复制到用户异常栈，每个元素的大小为 sizeof(u_long)
                 // Lab4-Extra: Your code here. (18 / 19)
-		tmp_tf = *tf;
 		tf->regs[29] -= sizeof(u_long) * ENV_MAX_DIRTY_LOG_COUNT;
-                *(struct Trapframe *)tf->regs[29] = tmp_tf;
 
                 // 13. 记录脏页记录的起始地址
                 u_long user_log_addr = tf->regs[29];

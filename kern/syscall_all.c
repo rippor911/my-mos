@@ -559,6 +559,7 @@ int sys_set_dirty_log_entry(u_long entry) {
     // HINT: 你可以使用 `is_illegal_va` 函数
     // Lab4-Extra: Your code here. (7 / 19)
     if (entry == 0) {
+        curenv->log_entry = entry;
         return 0;
     }
     if (is_illegal_va(entry)) {
