@@ -5,6 +5,7 @@
 #include <printk.h>
 #include <sched.h>
 #include <syscall.h>
+#include <dirtyqueue.h>
 
 extern struct Env *curenv;
 
@@ -503,6 +504,148 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 	return 0;
 }
 
+// extra
+// 新增部分开始
+int sys_start_dirty_log(u_long va, u_long size) {
+    // 1. 检查 `va`、`size` 是否是 `PAGE_SIZE` 的整数倍
+    // Lab4-Extra: Your code here. (2 / 19)
+    if (va % PAGE_SIZE != 0 || size % PAGE_SIZE != 0) {
+        return -E_INVAL;
+    }
+
+    // 2. 检查虚拟地址范围的合法性
+    // HINT: 你可以使用 `is_illegal_va_range` 函数
+    // Lab4-Extra: Your code here. (3 / 19)
+    if (is_illegal_va_range(va, size)) {
+        return -E_INVAL;
+    }
+
+    // 3. 检查是否已经启动脏页记录
+    // HINT: 可以使用 `curenv` 访问当前进程的进程控制块
+    // Lab4-Extra: Your code here. (4 / 19)
+    if (curenv->log_enabled == 1) {
+        return -E_DIRTY_BUSY;
+    }
+
+    // 4. 标记启动脏页记录
+    // Lab4-Extra: Your code here. (5 / 19)
+    curenv->log_enabled = 1;
+
+    // 记录设置了 `PTE_LOG` 标志的页面的数量
+    int log_page_count = 0;
+
+    // 5. 遍历 [va, va + size) 范围内的页表项，若映射有效且可写，则去除可写标记，加上追踪标记
+    // 不要忘记更新 `log_page_count`！
+    // 不要忘记维护 TLB：在更新页表项后，需要使用 `tlb_invalidate` 函数将 TLB 中的旧映射无效化
+    // Lab4-Extra: Your code here. (6 / 19)
+    for (u_long vaddr = va; vaddr < va + size; vaddr += PAGE_SIZE) {
+        Pte* ppte = NULL;
+        struct Page* pp = page_lookup(curenv->env_pgdir, vaddr, &ppte);
+        if (pp == NULL || ((*ppte) & PTE_D) == 0) {
+                continue;
+        }
+        u_int perm = PTE_FLAGS(*ppte);
+        perm &= ~PTE_D;
+        perm |= PTE_LOG;
+        page_insert(curenv->env_pgdir, curenv->env_asid, pp, vaddr, perm);
+        log_page_count++;
+        tlb_invalidate(curenv->env_asid, vaddr);
+    }
+
+    return log_page_count;
+}
+int sys_set_dirty_log_entry(u_long entry) {
+    // 1. 判断 `entry` 对应的虚拟地址是否合法，判断 `entry` 是否为 `0` （表示取消设置）
+    // HINT: 你可以使用 `is_illegal_va` 函数
+    // Lab4-Extra: Your code here. (7 / 19)
+    if (entry == 0) {
+        return 0;
+    }
+    if (is_illegal_va(entry)) {
+        return -E_INVAL;
+    }
+
+    // 2. 在进程控制块中设置用户态脏页处理函数的入口点
+    // HINT: 可以使用 `curenv` 访问当前进程的进程控制块
+    // Lab4-Extra: Your code here. (8 / 19)
+    curenv->log_entry = entry;
+    return 0;
+}
+int sys_stop_dirty_log() {
+    // 1. 检查是否已经启动脏页记录
+    // HINT: 可以使用 `curenv` 访问当前进程的进程控制块
+    // Lab4-Extra: Your code here. (9 / 19)
+    if (curenv->log_enabled != 1) {
+    	return -E_DIRTY_OFF;
+    }
+
+    // 2. 标记停止脏页记录
+    // Lab4-Extra: Your code here. (10 / 19)
+    curenv->log_enabled = 0;
+
+    // 记录取消设置 `PTE_LOG` 标志的页面的数量
+    int log_page_count = 0;
+
+    // 3. 遍历进程的页表项（`[UTEMP, UTOP)`），若映射有效且已标记为追踪页，则去除追踪标记，加上可写标记
+    // 不要��记更新 `log_page_count`！
+    // 不要忘记维护 TLB：在更新页表项后，需要使用 `tlb_invalidate` 函数将 TLB 中的旧映射无效化
+    // Lab4-Extra: Your code here. (11 / 19)
+    for (u_long va = UTEMP; va < UTOP; va += PAGE_SIZE) {
+        Pte* ppte = NULL;
+        struct Page* pp = page_lookup(curenv->env_pgdir, va, &ppte);
+        if (pp == NULL) {
+                continue;
+        }
+        
+	u_int perm = PTE_FLAGS(*ppte);
+        if ((perm & PTE_LOG) == 0) {
+		continue;
+	}
+	
+	perm &= ~PTE_LOG;
+        perm |= PTE_D;
+        page_insert(curenv->env_pgdir, curenv->env_asid, pp, va, perm);
+        log_page_count++;
+	tlb_invalidate(curenv->env_asid, va);	
+    }
+    return log_page_count;
+}
+int sys_get_dirty_log(u_long *ptr) {
+    // 1. 检查 `ptr` 指向的虚拟地址的合法性
+    // HINT: 你可以使用 `is_illegal_va` 函数
+    // Lab4-Extra: Your code here. (12 / 19)
+    if (is_illegal_va(ptr)) {
+    	return -E_INVAL;
+    }
+
+    // 2. 检查 `ptr` 指向的虚拟地址是否已有映射，且可写
+    Pte *pte = NULL;
+    if (page_lookup(cur_pgdir, (u_long)ptr, &pte) == NULL) {
+        return -E_INVAL;
+    }
+
+    if (!((*pte & PTE_V) && (*pte & PTE_D))) {
+        return -E_INVAL;
+    }
+
+    // 3. 检查脏页队列是否为空
+    // Lab4-Extra: Your code here. (13 / 19)
+    if (dirty_is_empty(&curenv->log_queue)) {
+    	return -E_DIRTY_EMPTY;
+    }
+
+
+    // 4. 从队列中出队一个脏页记录
+    // Lab4-Extra: Your code here. (14 / 19)
+    u_long dirty_page_addr = dirty_remove(&curenv->log_queue);
+
+    // 5. 向 `ptr` 指向的位置写入取出的脏页记录
+    *ptr = dirty_page_addr;
+
+    return 0;
+}
+// 新增部分结束
+
 void *syscall_table[MAX_SYSNO] = {
     [SYS_putchar] = sys_putchar,
     [SYS_print_cons] = sys_print_cons,
@@ -522,6 +665,12 @@ void *syscall_table[MAX_SYSNO] = {
     [SYS_cgetc] = sys_cgetc,
     [SYS_write_dev] = sys_write_dev,
     [SYS_read_dev] = sys_read_dev,
+    // 新增部分开始
+    [SYS_start_dirty_log] = sys_start_dirty_log,
+    [SYS_stop_dirty_log] = sys_stop_dirty_log,
+    [SYS_set_dirty_log_entry] = sys_set_dirty_log_entry,
+    [SYS_get_dirty_log] = sys_get_dirty_log,
+    // 新增部分结束
 };
 
 /* Overview:

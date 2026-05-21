@@ -5,6 +5,7 @@
 #include <queue.h>
 #include <trap.h>
 #include <types.h>
+#include <dirtyqueue.h>
 
 #define LOG2NENV 10
 #define NENV (1 << LOG2NENV)
@@ -33,6 +34,10 @@ struct Env {
 	u_int env_ipc_recving; // whether this env is blocked receiving
 	u_int env_ipc_dstva;   // va at which the received page should be mapped
 	u_int env_ipc_perm;    // perm in which the received page should be mapped
+
+    	u_int log_enabled;
+    	struct DirtyPageQueue log_queue;
+    	u_long log_entry;
 
 	// Lab 4 fault handling
 	u_int env_user_tlb_mod_entry; // userspace TLB Mod handler

@@ -15,6 +15,9 @@
 #define PTX(va) ((((u_long)(va)) >> PGSHIFT) & 0x03FF)
 #define PTE_ADDR(pte) (((u_long)(pte)) & ~0xFFF)
 #define PTE_FLAGS(pte) (((u_long)(pte)) & 0xFFF)
+// Dirty page log. Reserved for software.
+#define PTE_LOG 0x0004
+
 
 // Page number field of an address
 #define PPN(pa) (((u_long)(pa)) >> PGSHIFT)
@@ -42,7 +45,7 @@
  *             +---------------------------------------+------------+------------+
  *             |                Memory Page Table Entry Structure                |
  *             +-----------------------------------------------------------------+
- */
+make test lab=2_selfmap && make run */
 
 // Global bit. When the G bit in a TLB entry is set, that TLB entry will match solely on the VPN
 // field, regardless of whether the TLB entry’s ASID field matches the value in EntryHi.
