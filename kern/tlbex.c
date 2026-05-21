@@ -116,10 +116,8 @@ void do_tlb_mod(struct Trapframe *tf) {
 	u_long va = ROUNDDOWN(tf->cp0_badvaddr, PAGE_SIZE);
 	Pte* ppte;
 	struct Page* pp = page_lookup(curenv->env_pgdir, va, &ppte);
-	u_int perm = PTE_FLAGS(*ppte);
-	perm &= ~PTE_LOG;
-	perm |= PTE_D;
-	page_insert(curenv->env_pgdir, curenv->env_asid, pp, va, perm);
+	(*ppte) &= ~PTE_LOG;
+	(*ppte) |= PTE_D;
 
         // 6. 刷新 TLB：在更新页表项后，需要使用 `tlb_invalidate` 函数将 TLB 中的旧映射无效化
         // Lab4-Extra: Your code here. (16 / 19)
