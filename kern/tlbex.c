@@ -113,7 +113,7 @@ void do_tlb_mod(struct Trapframe *tf) {
 
         // 5. 去除触发页面的脏页追踪标志，重新添加可写标志
         // Lab4-Extra: Your code here. (15 / 19)
-	u_long va = tf->cp0_badvaddr;
+	u_long va = ROUNDDOWN(tf->cp0_badvaddr, PAGE_SIZE);
 	Pte* ppte;
 	struct Page* pp = page_lookup(curenv->env_pgdir, va, &ppte);
 	u_int perm = PTE_FLAGS(*ppte);
@@ -164,7 +164,7 @@ void do_tlb_mod(struct Trapframe *tf) {
                 // HINT: 代码执行到此处，前提条件是脏页队列已满
                 // HINT: 脏页队列的容量为 ENV_MAX_DIRTY_LOG_COUNT （dirtyqueue.h）
                 // Lab4-Extra: Your code here. (19 / 19)
-		u_long* va = user_log_addr;
+		u_long* va = (u_long*)user_log_addr;
 		for (u_long i = 0; i < ENV_MAX_DIRTY_LOG_COUNT; ++i) {
 		*(va + i) = dirty_remove(&curenv->log_queue);
 		}
