@@ -179,7 +179,8 @@ void serve_open(u_int envid, struct Fsreq_open *rq) {
 
 	// Lab5-Extra: End (6/6).
 	if (file_is_sealed(f)) {
-		if (rq->req_omode & (O_TRUNC | O_WRONLY | O_RDWR)) {
+		int omode = (rq->req_omode & O_ACCMODE);
+		if (omode != O_RDONLY) {
 			return -E_SEALED;
 		}
 		int r = file_verity(f);
