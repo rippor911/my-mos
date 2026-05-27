@@ -4,6 +4,9 @@
  */
 
 #include "serv.h"
+// -------------- 新增开始  --------------
+#include "verity_internal.h"
+// -------------- 新增结束  --------------
 #include <fd.h>
 #include <fsreq.h>
 #include <lib.h>
@@ -167,6 +170,26 @@ void serve_open(u_int envid, struct Fsreq_open *rq) {
 
 	// Save the file pointer.
 	o->o_file = f;
+
+	// 新增部分
+	// Lab5-Extra: Your code here. (6/6)
+	// 若 f 已 sealed：
+	// 1. 遇到 O_TRUNC、O_WRONLY 或 O_RDWR，向请求进程返回 -E_SEALED 并 return；
+	// 2. 只读打开时调用 file_verify(f)，若返回错误则把该错误返回给请求进程并 return。
+
+	// Lab5-Extra: End (6/6).
+	if (file_is_sealed(f)) {
+		if (rq->req_omode & (O_TRUNC | O_WRONLY | O_RDWR)) {
+			return -E_SEALED;
+		}
+		int r = file_verity(f);
+		if (r < 0) {
+			return r;
+		}
+	}
+	
+	
+	// 新增部分
 
 	// If mode include O_TRUNC, set the file size to 0
 	if (rq->req_omode & O_TRUNC) {
@@ -347,6 +370,11 @@ void *serve_table[MAX_FSREQNO] = {
     [FSREQ_OPEN] = serve_open,	 [FSREQ_MAP] = serve_map,     [FSREQ_SET_SIZE] = serve_set_size,
     [FSREQ_CLOSE] = serve_close, [FSREQ_DIRTY] = serve_dirty, [FSREQ_REMOVE] = serve_remove,
     [FSREQ_SYNC] = serve_sync,
+    // -------------- 新增开始  --------------
+    [FSREQ_DEBUG_CORRUPT] = serve_debug_corrupt,
+    [FSREQ_SEAL] = serve_seal,
+    [FSREQ_VERIFY] = serve_verify,
+    // -------------- 新增结束  --------------
 };
 
 /*

@@ -49,6 +49,9 @@ int file_seal(char *path) {
 	int r;
 	struct File *f;
 
+	// dbug
+	// debugf("file_seal: try to find %s\n", path);
+
 	if (path == 0 || path[0] == '\0' || strlen(path) >= MAXPATHLEN) {
 		return -E_BAD_PATH;
 	}
@@ -65,13 +68,20 @@ int file_seal(char *path) {
 	// 需要填写的字段有：v_magic、v_flags、v_size 和 v_digest。
 
 	// Lab5-Extra: End (1/6).
-	FileVerity * fv = file_verity(f);
+	
+	// dbug
+	// debugf("before file_seal");
+
+	struct FileVerity * fv = file_verity(f);
 	if ((r = file_digest(f, &fv->v_digest))) {
 		return r;
 	}
 	fv->v_size = f->f_size;
 	fv->v_magic = FVERITY_MAGIC;
 	fv->v_flags = FVERITY_SEALED; // TODO
+	
+	// dbug
+	// debugf("after fseal fill\n");
 
 	file_close(f);
 	if (f->f_dir) {

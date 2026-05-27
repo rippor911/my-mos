@@ -101,6 +101,12 @@ int fsipc_remove(const char *);
 int fsipc_sync(void);
 int fsipc_incref(u_int);
 
+// -------------- 新增开始  --------------
+int fsipc_debug_corrupt(const char *path, u_int block_index, u_int byte_offset, u_int value);
+int fsipc_seal(const char *path);
+int fsipc_verify(const char *path);
+// -------------- 新增结束  --------------
+
 // fd.c
 int close(int fd);
 int read(int fd, void *buf, u_int nbytes);
@@ -118,6 +124,11 @@ int read_map(int fd, u_int offset, void **blk);
 int remove(const char *path);
 int ftruncate(int fd, u_int size);
 int sync(void);
+// -------------- 新增开始  --------------
+int fs_debug_corrupt(const char *path, u_int block_index, u_int byte_offset, u_int value);
+int fseal(const char *path);
+int fverify(const char *path);
+// -------------- 新增结束  --------------
 
 #define user_assert(x)                                                                             \
 	do {                                                                                       \
@@ -138,3 +149,5 @@ int sync(void);
 #define O_MKDIR 0x0800 /* create directory, not regular file */
 
 #endif
+
+

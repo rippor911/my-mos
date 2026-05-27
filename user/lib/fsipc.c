@@ -21,6 +21,12 @@ u_char fsipcbuf[PAGE_SIZE] __attribute__((aligned(PAGE_SIZE)));
 //  < 0 on failure.
 static int fsipc(u_int type, void *fsreq, void *dstva, u_int *perm) {
 	u_int whom;
+	
+	// dbug
+	// if (type == FSREQ_SEAL) {
+		//debugf("fsipc try to find: %s", (struct Fsreq_path*)fsreq->req_path);	
+	// }
+	
 	// Our file system server must be the 2nd env.
 	ipc_send(envs[1].env_id, type, fsreq, PTE_D);
 	return ipc_recv(&whom, dstva, perm);
@@ -140,3 +146,77 @@ int fsipc_remove(const char *path) {
 int fsipc_sync(void) {
 	return fsipc(FSREQ_SYNC, fsipcbuf, 0, 0);
 }
+
+// -------------- 新增开始  --------------
+
+int fsipc_debug_corrupt(const char *path, u_int block_index, u_int byte_offset, u_int value) {
+	struct Fsreq_debug_corrupt *req;
+
+	if (path == 0 || path[0] == '\0' || strlen(path) >= MAXPATHLEN) {
+		return -E_BAD_PATH;
+	}
+
+	// 将 fsipcbuf 转为对应的结构体指针。
+	req = (struct Fsreq_debug_corrupt *)fsipcbuf;
+	// 填写请求结构体中的各个字段。
+	strcpy((char *)req->req_path, path);
+	req->req_block_index = block_index;
+	req->req_byte_offset = byte_offset;
+	req->req_value = value;
+	// 调用 fsipc() 发送请求号和请求结构体。
+	return fsipc(FSREQ_DEBUG_CORRUPT, req, 0, 0);
+}
+
+// 你可使用以下框架实现相关 fsipc 函数
+int fsipc_seal(const char *path) {
+	struct Fsreq_path *req;
+	
+	// dbug
+	// debugf("fsipc_seal check BAD_PATH\n");
+
+	if (path == 0 || path[0] == '\0' || strlen(path) >= MAXPATHLEN) {
+		return -E_BAD_PATH;
+	}
+
+	// dbug
+	// debugf("fsipc_seal begin:%s\n", path);
+
+	// Lab5-Extra: Your code here. (4/6)
+	// 将 fsipcbuf 转为对应的结构体指针，填写 req_path，并调用 fsipc() 发送对应请求。
+
+	// Lab5-Extra: End (4/6).
+	// debugf("1\n");
+	req = (struct Fsreq_path *)fsipcbuf;
+	
+	// dbug
+	// if (req->req_path == NULL) {
+	//	debugf("NULL!");
+	// }
+	// debugf("2\n");
+	strcpy((char*)(req->req_path), path);
+
+	// dbug
+	// debugf("fsipc_seal try to find:%s : %s\n",path, req->req_path);
+
+	return fsipc(FSREQ_SEAL, req, 0, 0);
+}
+
+int fsipc_verify(const char *path) {
+	struct Fsreq_path *req;
+
+	if (path == 0 || path[0] == '\0' || strlen(path) >= MAXPATHLEN) {
+		return -E_BAD_PATH;
+	}
+
+	// Lab5-Extra: Your code here. (5/6)
+	// 将 fsipcbuf 转为对应的结构体指针，填写 req_path，并调用 fsipc() 发送对应请求。
+
+	// Lab5-Extra: End (5/6).
+	req = (struct Fsreq_path *)fsipcbuf;
+	
+	strcpy((char*)(req->req_path), path);
+
+	return fsipc(FSREQ_VERIFY, req, 0, 0);
+}
+
+// -------------- 新增结束  --------------

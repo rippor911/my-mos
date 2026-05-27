@@ -30,7 +30,13 @@ void serve_seal(u_int envid, struct Fsreq_path *rq) {
 	int r;
 	struct File *f;
 
+	// dbug
+	// debugf("serve_seal begin: try to find %s\n", rq->req_path);
+
 	if ((r = file_open(rq->req_path, &f)) < 0) {
+		// dbug
+		// debugf("serve_seal find r=%d\n", r);
+		// debugf("try to find:%s\n", rq->req_path);
 		ipc_send(envid, r, 0, 0);
 		return;
 	}
