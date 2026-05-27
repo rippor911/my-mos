@@ -1,7 +1,7 @@
 #include <lib.h>
 struct Ls_res res __attribute__((aligned(PAGE_SIZE)));
 struct Ls_res ans
-    __attribute__((aligned(PAGE_SIZE))) = {.file_name = {"file_1", "file_2"}, .count = 2};
+    __attribute__((aligned(PAGE_SIZE))) = {.file_name = {"dir1/", "dir2/", "file_1", "file_2"}, .count = 4};
 int check_id __attribute__((aligned(PAGE_SIZE)));
 
 void sort_res(struct Ls_res *res) {
@@ -25,9 +25,9 @@ void check_res(struct Ls_res *res, struct Ls_res *ans) {
 
 	// check: count
 	if (res->count == ans->count) {
-		debugf("check_%d: \'count\' correct!\ncount:%d\n", check_id, ans->count);
+		debugf("check_%d: \'count\' correct!\n", check_id);
 	} else {
-		debugf("check_%d: \'count\' wrong!!!\ncount:%d\n", check_id, res->count);
+		debugf("check_%d: \'count\' wrong!!!\ncount: %d  but expected: %d", check_id, res->count, ans->count);
 		return;
 	}
 
@@ -40,7 +40,7 @@ void check_res(struct Ls_res *res, struct Ls_res *ans) {
 	}
 	for (int i = 0; i < ans->count; i++) {
 		if (strcmp(res->file_name[i], ans->file_name[i]) != 0) {
-			debugf("check_%d: one \'file_name\' is wrong!\n", check_id);
+			debugf("check_%d: one \'file_name\' is wrong!\nexpected:%s\nbut:%s\n", check_id, ans->file_name[i], res->file_name[i]);
 			return;
 		}
 	}

@@ -30,7 +30,7 @@ int list_dir_entries(struct File *ls_dir, u_int all, struct Ls_res *res) {
 			}
 			strcpy(res->file_name[res->count], f->f_name);
 			if (f->f_type == FTYPE_DIR) {
-				strcpy(res->file_name[res->count], "/");
+				strcpy(res->file_name[res->count] + strlen(f->f_name), "/");
 			}
 			res->count++;
 		}
