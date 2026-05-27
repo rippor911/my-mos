@@ -25,9 +25,9 @@ void check_res(struct Ls_res *res, struct Ls_res *ans) {
 
 	// check: count
 	if (res->count == ans->count) {
-		debugf("check_%d: \'count\' correct!\n", check_id);
+		debugf("check_%d: \'count\' correct!\ncount:%d\n", check_id, ans->count);
 	} else {
-		debugf("check_%d: \'count\' wrong!!!\n", check_id);
+		debugf("check_%d: \'count\' wrong!!!\ncount:%d\n", check_id, res->count);
 		return;
 	}
 

@@ -22,7 +22,17 @@ int list_dir_entries(struct File *ls_dir, u_int all, struct Ls_res *res) {
 			// 按照“行为规则”表述，对当前磁盘块中的每一个文件控制块 f，
 			// 完成函数的核心功能。具体功能请参考题面要求。
 			// lab5-exam: Your code here. (1/3)
-			f
+			if (f->f_name[0] == '\0') {
+				continue;
+			}
+			if (!all && f->f_name[0] == '.') {
+				continue;
+			}
+			strcpy(res->file_name[res->count], f->f_name);
+			if (f->f_type == FTYPE_DIR) {
+				strcpy(res->file_name[res->count], "/");
+			}
+			res->count++;
 		}
 	}
 	return 0;
