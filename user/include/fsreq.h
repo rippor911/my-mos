@@ -14,7 +14,13 @@ enum {
 	FSREQ_DIRTY,
 	FSREQ_REMOVE,
 	FSREQ_SYNC,
+	FSREQ_LS,
 	MAX_FSREQNO,
+};
+
+struct Fsreq_ls {
+	char req_path[MAXPATHLEN];
+	u_int req_all;
 };
 
 struct Fsreq_open {

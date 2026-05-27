@@ -9,6 +9,42 @@ void file_flush(struct File *);
 int block_is_free(u_int);
 int file_map_block(struct File *f, u_int filebno, u_int *diskbno, u_int alloc);
 
+int list_dir_entries(struct File *ls_dir, u_int all, struct Ls_res *res) {
+	u_int nblock;
+	nblock = ls_dir->f_size / BLOCK_SIZE;
+
+	for (int i = 0; i < nblock; i++) {
+		void *blk;
+		try(file_get_block(ls_dir, i, &blk));
+		struct File *files = (struct File *)blk;
+
+		for (struct File *f = files; f < files + FILE2BLK; ++f) {
+			// 按照“行为规则”表述，对当前磁盘块中的每一个文件控制块 f，
+			// 完成函数的核心功能。具体功能请参考题面要求。
+			// lab5-exam: Your code here. (1/3)
+			f
+		}
+	}
+	return 0;
+}
+
+int list_files(const char *path, u_int all, struct Ls_res *res) {
+	struct File *ls_dir;
+	char path1[MAXPATHLEN];
+	strcpy(path1, path);  // 将 const char* 转为 char*
+
+	// 找到 path 对应的目录。提示：可能会用到 walk_path。
+	// lab5-exam: Your code here. (2/3)
+	int r = walk_path(path, NULL, &ls_dir, NULL);
+	if (r < 0) {
+		return r;
+	}
+
+	// 调用辅助函数，完成核心功能。
+	// lab5-exam: Your code here. (3/3)
+	return list_dir_entries(ls_dir, all, res);
+}
+
 // Overview:
 //  Return the virtual address of this disk block in cache.
 // Hint: Use 'DISKMAP' and 'BLOCK_SIZE' to calculate the address.

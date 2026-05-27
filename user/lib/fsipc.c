@@ -26,6 +26,18 @@ static int fsipc(u_int type, void *fsreq, void *dstva, u_int *perm) {
 	return ipc_recv(&whom, dstva, perm);
 }
 
+int fsipc_ls(const char *path, u_int all, struct Ls_res *res) {
+	if (path[0] == '\0' || strlen(path) >= MAXPATHLEN) {
+		return -E_BAD_PATH;
+	}
+
+	struct Fsreq_ls *req = (struct Fsreq_ls *)fsipcbuf;
+	strcpy((char *)req->req_path, path);
+	req->req_all = all;
+
+	return fsipc(FSREQ_LS, req, res, 0);
+}
+
 /* Lab 5 Key Code "fsipc-open" */
 // Overview:
 //  Send file-open request to the file server. Includes path and

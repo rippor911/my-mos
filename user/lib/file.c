@@ -19,6 +19,10 @@ struct Dev devfile = {
     .dev_stat = file_stat,
 };
 
+int file_list(const char *path, u_int all, struct Ls_res *res) {
+	return fsipc_ls(path, all, res);
+}
+
 // Overview:
 //  Open a file (or directory).
 //
