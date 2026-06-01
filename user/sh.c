@@ -91,8 +91,21 @@ int parsecmd(char **argv, int *rightpipe) {
 			// utilize 'debugf' to print relevant messages,
 			// and subsequently terminate the process using 'exit'.
 			/* Exercise 6.5: Your code here. (1/3) */
+			fd = open(t, O_RDONLY);
+			if (fd < 0) {
+				debugf("error opening %s for reading, because of %d\n", t, fd);
+				exit();
+			}
+			if ((r = dup(fd, 0)) < 0) {
+				debugf("error duping fd %d to 0, because of %d\n", fd, r);
+				exit();
+			}
+			if ((r = close(fd)) < 0) {
+				debugf("error closing fd %d, because of %d\n", fd, r);
+				exit();
+			}
 
-			user_panic("< redirection not implemented");
+			// user_panic("< redirection not implemented");
 
 			break;
 		case '>':
@@ -106,8 +119,21 @@ int parsecmd(char **argv, int *rightpipe) {
 			// utilize 'debugf' to print relevant messages,
 			// and subsequently terminate the process using 'exit'.
 			/* Exercise 6.5: Your code here. (2/3) */
+			fd = open(t, O_WRONLY | O_CREAT | O_TRUNC);
+			if (fd < 0) {
+				debugf("error opening %s for writing, because of %d\n", t, fd);
+				exit();
+			}
+			if ((r = dup(fd, 1)) < 0) {
+				debugf("error duping fd %d to 1, because of %d\n", fd, r);
+				exit();
+			}
+			if ((r = close(fd)) < 0) {
+				debugf("error closing fd %d, because of %d\n", fd, r);
+				exit();
+			}
 
-			user_panic("> redirection not implemented");
+			// user_panic("> redirection not implemented");
 
 			break;
 		case '|':;
@@ -128,8 +154,47 @@ int parsecmd(char **argv, int *rightpipe) {
 			 */
 			int p[2];
 			/* Exercise 6.5: Your code here. (3/3) */
+			if ((r = pipe(p)) < 0) {
+				debugf("error creating pipe, because of %d\n", r);
+				exit();
+			}
+			int child = fork();
+			if (child < 0) {
+				debugf("error forking, because of %d\n", child);
+				exit();
+			}
+			*rightpipe = child;
+			if (child == 0) {
+				if ((r = dup(p[0], 0)) < 0) {
+					debugf("error duping fd %d to 0, because of %d\n", p[0], r);
+					exit();
+				}
+				if ((r = close(p[0])) < 0) {
+					debugf("error closing fd %d, because of %d\n", p[0], r);
+					exit();
+				}
+				if ((r = close(p[1])) < 0) {
+					debugf("error closing fd %d, because of %d\n", p[1], r);
+					exit();
+				}
+				return parsecmd(argv, rightpipe);
+			} else {
+				if ((r = dup(p[1], 1)) < 0) {
+					debugf("error duping fd %d to 1, because of %d\n", p[1], r);
+					exit();
+				}
+				if ((r = close(p[1])) < 0) {
+					debugf("error closing fd %d, because of %d\n", p[1], r);
+					exit();
+				}
+				if ((r = close(p[0])) < 0) {
+					debugf("error closing fd %d, because of %d\n", p[0], r);
+					exit();
+				}
+				return argc;
+			}
 
-			user_panic("| not implemented");
+			// user_panic("| not implemented");
 
 			break;
 		}
